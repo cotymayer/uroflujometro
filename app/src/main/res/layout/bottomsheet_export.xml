@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@color/color_surface"
+    android:orientation="vertical"
+    android:padding="@dimen/padding_lg">
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="@dimen/padding_md"
+        android:text="@string/export_sheet_title"
+        android:textColor="@color/color_text_primary"
+        android:textSize="16sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/optionDownloadPdf"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:drawablePadding="@dimen/padding_md"
+        android:gravity="center_vertical"
+        android:padding="@dimen/padding_md"
+        android:text="@string/export_download_pdf"
+        android:textColor="@color/color_text_primary"
+        android:textSize="15sp"
+        app:drawableStartCompat="@drawable/ic_download" />
+
+    <TextView
+        android:id="@+id/optionSendEmail"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:drawablePadding="@dimen/padding_md"
+        android:gravity="center_vertical"
+        android:padding="@dimen/padding_md"
+        android:text="@string/export_send_email"
+        android:textColor="@color/color_text_primary"
+        android:textSize="15sp"
+        app:drawableStartCompat="@drawable/ic_email" />
+
+</LinearLayout>

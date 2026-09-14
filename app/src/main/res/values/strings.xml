@@ -1,0 +1,140 @@
+<resources>
+    <string name="app_name">UroFlow</string>
+
+    <!-- Comunes -->
+    <string name="content_desc_back">Volver</string>
+    <string name="content_desc_menu">Más opciones</string>
+    <string name="content_desc_bluetooth">Bluetooth</string>
+    <string name="btn_retry">Reintentar</string>
+    <string name="btn_delete">Eliminar</string>
+    <string name="btn_cancel">Cancelar</string>
+
+    <!-- Register -->
+    <string name="register_title">Crear perfil</string>
+    <string name="hint_nombre">Nombre</string>
+    <string name="hint_apellido">Apellido</string>
+    <string name="hint_fecha_nacimiento">Fecha de nacimiento</string>
+    <string name="label_sexo_biologico">Sexo biológico</string>
+    <string name="radio_femenino">Femenino</string>
+    <string name="radio_masculino">Masculino</string>
+    <string name="btn_save_and_start">Guardar y comenzar</string>
+    <string name="register_missing_fields">Completá todos los campos</string>
+
+    <!-- Splash -->
+    <string name="splash_welcome">Bienvenida</string>
+    <string name="splash_tagline">Uroflujómetro portátil</string>
+
+    <!-- Home -->
+    <string name="home_greeting">Hola 👋</string>
+    <string name="device_disconnected">Sin dispositivo conectado</string>
+    <string name="device_connected">Dispositivo conectado</string>
+    <string name="device_connected_named">%1$s conectado</string>
+    <string name="btn_connect">Conectar</string>
+    <string name="btn_reconnect">Reconectar</string>
+    <string name="battery_level">Batería: %1$d%%</string>
+    <string name="label_last_study">Último estudio</string>
+    <string name="no_studies_yet">Aún no realizaste ningún estudio</string>
+    <string name="label_volume_value">Volumen: %1$s</string>
+    <string name="label_qmax_value">Qmax %1$s ml/s</string>
+    <string name="btn_start_study">Iniciar nuevo estudio</string>
+    <string name="btn_view_history">Ver historial</string>
+
+    <!-- Conexión BLE -->
+    <string name="ble_connection_title">Conectar dispositivo</string>
+    <string name="ble_connection_subtitle">Asegurate de que el dispositivo esté encendido y cerca</string>
+    <string name="bluetooth_disabled_message">El Bluetooth está apagado</string>
+    <string name="btn_open_bluetooth_settings">Abrir ajustes de Bluetooth</string>
+    <string name="ble_no_devices_found">Ningún dispositivo encontrado todavía</string>
+    <string name="btn_scan_devices">Buscar dispositivos</string>
+    <string name="btn_stop_scan">Detener búsqueda</string>
+    <string name="ble_scanning">Buscando…</string>
+    <string name="ble_connecting">Conectando…</string>
+    <string name="ble_connecting_named">Conectando a %1$s…</string>
+    <string name="ble_connected">Conectado</string>
+    <string name="ble_error">Ocurrió un error</string>
+    <string name="ble_tap_to_scan">Tocá \"Buscar dispositivos\" para empezar</string>
+    <string name="ble_permission_denied">Se necesita el permiso de Bluetooth para continuar</string>
+    <string name="unknown_device">Dispositivo desconocido</string>
+    <string name="rssi_value">%1$d dBm</string>
+
+    <!-- Preparar estudio -->
+    <string name="pre_measurement_title">Preparar estudio</string>
+    <string name="step1_description">Colocá el recipiente vacío sobre el dispositivo</string>
+    <string name="step2_description">Asegurate de que esté nivelado</string>
+    <string name="step3_description">Presioná Tarar y esperá la confirmación</string>
+    <string name="step4_description">Cuando aparezca Listo, iniciá la micción</string>
+    <string name="label_current_weight">Peso actual</string>
+    <string name="weight_grams_format">%1$.1f g</string>
+    <string name="btn_tare">Tarar</string>
+    <string name="tare_in_progress">Tarando…</string>
+    <string name="tare_progress_format">%1$d/%2$d</string>
+    <string name="tare_completed">Tara completada</string>
+    <string name="tare_unstable_title">Tara inestable</string>
+    <string name="tare_unstable_message">El peso no se mantuvo estable durante la tara. Volvé a intentarlo sin mover el dispositivo.</string>
+    <string name="warning_do_not_move_device">No muevas el dispositivo durante la medición</string>
+    <string name="btn_start_measurement">Iniciar medición</string>
+
+    <!-- Medición -->
+    <string name="measurement_title">Midiendo</string>
+    <string name="rec_indicator">● REC</string>
+    <string name="stat_flow_actual">Flujo actual</string>
+    <string name="stat_elapsed_time">Tiempo transcurrido</string>
+    <string name="stat_volume">Vol. acumulado</string>
+    <string name="stat_qmax_parcial">Qmax parcial</string>
+    <string name="btn_stop_manually">Detener manualmente</string>
+    <string name="dialog_insufficient_volume_title">Volumen insuficiente</string>
+    <string name="dialog_insufficient_volume_message">Volumen insuficiente (%1$d ml). La ICS recomienda mínimo 150ml para resultados confiables.</string>
+    <string name="btn_save_anyway">Guardar igual</string>
+    <string name="btn_discard_and_repeat">Descartar y repetir</string>
+    <string name="dialog_connection_lost_title">Conexión perdida</string>
+    <string name="dialog_connection_lost_message">Los datos hasta ahora se guardaron parcialmente.</string>
+    <string name="btn_view_partial_data">Ver datos parciales</string>
+    <string name="btn_discard_study">Descartar estudio</string>
+
+    <!-- Resultados -->
+    <string name="results_title">Resultados</string>
+    <string name="label_complete">Completo</string>
+    <string name="label_review">Revisar</string>
+    <string name="label_normal">Normal</string>
+    <string name="label_bajo">Bajo</string>
+    <string name="label_qmax">Qmax</string>
+    <string name="label_qavg">Qavg</string>
+    <string name="label_tvoid">Tvoid</string>
+    <string name="label_tqmax">TQmax</string>
+    <string name="label_qr">QR</string>
+    <string name="label_volume_total">Vol. total</string>
+    <string name="btn_show_full_detail">Ver detalle completo</string>
+    <string name="btn_hide_full_detail">Ocultar detalle</string>
+    <string name="label_tqmax_value">TQmax: %1$s</string>
+    <string name="label_qr_value">QR (Qavg/Qmax): %1$s</string>
+    <string name="label_ics_reference_value">Referencia ICS: Qmax mínimo esperado %1$.1f ml/s</string>
+    <string name="results_disclaimer">Estos resultados no constituyen un diagnóstico clínico.</string>
+    <string name="btn_export">Exportar</string>
+    <string name="export_sheet_title">Exportar estudio</string>
+    <string name="export_download_pdf">Descargar PDF en el celular</string>
+    <string name="export_send_email">Enviar por mail</string>
+    <string name="export_pdf_saved">PDF guardado en Descargas</string>
+    <string name="export_error">No se pudo exportar el estudio</string>
+    <string name="export_email_subject">Reporte de uroflujometría — UroFlow</string>
+
+    <!-- Historial -->
+    <string name="history_title">Mis estudios</string>
+    <string name="toggle_list">Lista</string>
+    <string name="toggle_evolution">Evolución</string>
+    <string name="history_empty_state">Aún no realizaste ningún estudio. ¡Empezá ahora!</string>
+    <string name="study_count_format">%1$d estudios</string>
+    <string name="label_evolution_summary">Evolución de Qmax</string>
+    <string name="evolution_summary_format">%1$s → %2$s ml/s</string>
+    <string name="evolution_delta_positive_format">↑ %1$s</string>
+    <string name="evolution_delta_negative_format">↓ %1$s</string>
+    <string name="study_summary_format">%1$s · %2$s</string>
+
+    <!-- Detalle de estudio -->
+    <string name="study_detail_title_format">Estudio del %1$s</string>
+    <string name="label_clinical_parameters">Parámetros clínicos</string>
+    <string name="label_ics_reference">Referencias ICS</string>
+    <string name="ics_reference_detail_format">Paciente: %1$s, %2$d años. Qmax mínimo esperado: %3$.1f ml/s</string>
+    <string name="menu_delete_study">Eliminar estudio</string>
+    <string name="dialog_delete_study_title">Eliminar estudio</string>
+    <string name="dialog_delete_study_message">Esta acción no se puede deshacer. ¿Eliminar este estudio del historial?</string>
+</resources>

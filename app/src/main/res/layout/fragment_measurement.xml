@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color_background"
+    android:orientation="vertical"
+    tools:context=".ui.measurement.MeasurementFragment">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/color_surface"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/padding_md">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/measurement_title"
+            android:textColor="@color/color_text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipRec"
+            style="@style/Widget.Material3.Chip.Assist"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:clickable="false"
+            android:focusable="false"
+            android:text="@string/rec_indicator" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/padding_lg">
+
+            <com.github.mikephil.charting.charts.LineChart
+                android:id="@+id/chartFlow"
+                android:layout_width="match_parent"
+                android:layout_height="220dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/padding_lg"
+                android:orientation="horizontal">
+
+                <include
+                    android:id="@+id/statFlowActual"
+                    layout="@layout/item_stat" />
+
+                <View
+                    android:layout_width="@dimen/padding_md"
+                    android:layout_height="1dp" />
+
+                <include
+                    android:id="@+id/statElapsedTime"
+                    layout="@layout/item_stat" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/padding_md"
+                android:orientation="horizontal">
+
+                <include
+                    android:id="@+id/statVolume"
+                    layout="@layout/item_stat" />
+
+                <View
+                    android:layout_width="@dimen/padding_md"
+                    android:layout_height="1dp" />
+
+                <include
+                    android:id="@+id/statQmaxParcial"
+                    layout="@layout/item_stat" />
+            </LinearLayout>
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/buttonStopManually"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/padding_lg"
+                android:paddingVertical="@dimen/padding_sm"
+                android:text="@string/btn_stop_manually"
+                android:textColor="@color/color_error"
+                app:cornerRadius="@dimen/corner_radius"
+                app:strokeColor="@color/color_error" />
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/color_background"
+    android:orientation="vertical"
+    tools:context=".ui.measurement.ResultsFragment">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/color_surface"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="@dimen/padding_md">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="@string/results_title"
+            android:textColor="@color/color_text_primary"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipStatus"
+            style="@style/Widget.Material3.Chip.Assist"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:clickable="false"
+            android:focusable="false"
+            tools:text="Completo" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="@dimen/padding_lg">
+
+            <com.github.mikephil.charting.charts.LineChart
+                android:id="@+id/chartFlowResults"
+                android:layout_width="match_parent"
+                android:layout_height="200dp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/padding_lg"
+                android:orientation="horizontal">
+
+                <include
+                    android:id="@+id/statQmax"
+                    layout="@layout/item_result_stat" />
+
+                <View
+                    android:layout_width="@dimen/padding_md"
+                    android:layout_height="1dp" />
+
+                <include
+                    android:id="@+id/statQavg"
+                    layout="@layout/item_result_stat" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/padding_md"
+                android:orientation="horizontal">
+
+                <include
+                    android:id="@+id/statTvoid"
+                    layout="@layout/item_result_stat" />
+
+                <View
+                    android:layout_width="@dimen/padding_md"
+                    android:layout_height="1dp" />
+
+                <include
+                    android:id="@+id/statVolumeTotal"
+                    layout="@layout/item_result_stat" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/buttonToggleDetail"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="@dimen/padding_lg"
+                android:background="?attr/selectableItemBackground"
+                android:padding="@dimen/padding_sm"
+                android:text="@string/btn_show_full_detail"
+                android:textColor="@color/color_primary"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <LinearLayout
+                android:id="@+id/groupFullDetail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/padding_sm"
+                android:background="@drawable/bg_radio_container"
+                android:orientation="vertical"
+                android:padding="@dimen/padding_md"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <TextView
+                    android:id="@+id/textTqmax"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/color_text_primary"
+                    android:textSize="14sp"
+                    tools:text="TQmax: 8.2 s" />
+
+                <TextView
+                    android:id="@+id/textQr"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/padding_sm"
+                    android:textColor="@color/color_text_primary"
+                    android:textSize="14sp"
+                    tools:text="QR (Qavg/Qmax): 0.58" />
+
+                <TextView
+                    android:id="@+id/textIcsReference"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/padding_sm"
+                    android:textColor="@color/color_text_secondary"
+                    android:textSize="13sp"
+                    tools:text="Referencia ICS: Qmax mínimo esperado 15.0 ml/s" />
+            </LinearLayout>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/padding_lg"
+                android:text="@string/results_disclaimer"
+                android:textColor="@color/color_text_muted"
+                android:textSize="12sp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/buttonExport"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/padding_md"
+                android:backgroundTint="@color/color_primary"
+                android:paddingVertical="@dimen/padding_sm"
+                android:text="@string/btn_export"
+                android:textColor="@android:color/white"
+                app:cornerRadius="@dimen/corner_radius" />
+
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
