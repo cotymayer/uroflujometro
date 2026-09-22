@@ -229,11 +229,11 @@ class BleManager private constructor(context: Context) {
     }
 
     companion object {
-        private const val DEVICE_NAME_PREFIX = "UroKin"
+        // Alineado con firmware/ble_basic/ble_basic.ino (2026-09-22)
+        private const val DEVICE_NAME_PREFIX = "Uroflujometro_ESP32"
 
-        // TODO: reemplazar por los UUIDs reales cuando esté definido el firmware del ESP32
-        val SERVICE_UUID: UUID = UUID.fromString("0000ffe0-0000-1000-8000-00805f9b34fb")
-        val CHARACTERISTIC_UUID: UUID = UUID.fromString("0000ffe1-0000-1000-8000-00805f9b34fb")
+        val SERVICE_UUID: UUID = UUID.fromString("12345678-1234-1234-1234-1234567890ab")
+        val CHARACTERISTIC_UUID: UUID = UUID.fromString("abcd1234-ab12-cd34-ef56-abcdef123456")
 
         @Volatile
         private var INSTANCE: BleManager? = null
