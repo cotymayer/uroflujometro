@@ -28,12 +28,10 @@ class StudyRepository(
         }
     }
 
-    fun getAllStudies(): Flow<List<Study>> =
-        studyDao.getAllStudies().map { list -> list.map { it.toModel() } }
+    fun getStudiesForUser(userId: Long): Flow<List<Study>> =
+        studyDao.getStudiesByUserId(userId).map { list -> list.map { it.toModel() } }
 
     fun getStudyById(id: Long): Flow<Study?> = studyDao.getStudyById(id).map { it?.toModel() }
-
-    fun getLastStudy(): Flow<Study?> = studyDao.getLastStudy().map { it?.toModel() }
 
     suspend fun deleteStudy(study: Study) = withContext(Dispatchers.IO) {
         studyDao.deleteStudy(study.toEntity())

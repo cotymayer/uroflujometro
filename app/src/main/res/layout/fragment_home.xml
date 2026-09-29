@@ -17,13 +17,16 @@
         android:paddingHorizontal="@dimen/padding_md">
 
         <TextView
+            android:id="@+id/textGreeting"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="@string/home_greeting"
+            android:ellipsize="end"
+            android:maxLines="1"
             android:textColor="@color/color_text_primary"
             android:textSize="20sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            tools:text="Hola, Ana 👋" />
 
         <ImageButton
             android:id="@+id/buttonBluetoothIcon"
@@ -34,6 +37,16 @@
             android:padding="8dp"
             android:src="@drawable/ic_bluetooth"
             app:tint="@color/color_primary" />
+
+        <ImageButton
+            android:id="@+id/buttonLogout"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:contentDescription="@string/content_desc_logout"
+            android:padding="8dp"
+            android:src="@drawable/ic_logout"
+            app:tint="@color/color_text_secondary" />
     </LinearLayout>
 
     <ScrollView
@@ -96,7 +109,7 @@
                             android:textColor="@color/color_text_secondary"
                             android:textSize="13sp"
                             android:visibility="gone"
-                            tools:text="Batería: 82%"
+                            tools:text="Batería: 3.82 V"
                             tools:visibility="visible" />
                     </LinearLayout>
 

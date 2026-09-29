@@ -74,42 +74,6 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/padding_md" />
 
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/padding_lg"
-                app:cardBackgroundColor="@color/color_surface"
-                app:cardCornerRadius="@dimen/corner_radius"
-                app:cardElevation="0dp"
-                app:strokeColor="@color/color_border"
-                app:strokeWidth="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:orientation="vertical"
-                    android:padding="@dimen/padding_lg">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="@string/label_current_weight"
-                        android:textColor="@color/color_text_secondary"
-                        android:textSize="13sp" />
-
-                    <TextView
-                        android:id="@+id/textCurrentWeight"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/padding_sm"
-                        android:textColor="@color/color_text_primary"
-                        android:textSize="40sp"
-                        android:textStyle="bold"
-                        tools:text="2.4 g" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/buttonTare"
                 android:layout_width="match_parent"
@@ -143,16 +107,6 @@
                     android:text="@string/tare_in_progress"
                     android:textColor="@color/color_text_secondary"
                     android:textSize="14sp" />
-
-                <TextView
-                    android:id="@+id/textTareProgress"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/padding_sm"
-                    android:textColor="@color/color_text_secondary"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    tools:text="7/10" />
             </LinearLayout>
 
             <TextView
@@ -199,6 +153,7 @@
                         android:textStyle="bold" />
 
                     <TextView
+                        android:id="@+id/textTareErrorMessage"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"

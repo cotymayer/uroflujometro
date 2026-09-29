@@ -107,6 +107,11 @@ class StudyDetailFragment : Fragment() {
             Formatters.formatDateLong(study.fechaHora)
         )
 
+        binding.textInvalidBannerDetail.visibility = if (study.notas != null) View.VISIBLE else View.GONE
+        if (study.notas != null) {
+            binding.textInvalidBannerDetail.text = getString(R.string.label_study_invalid_banner, study.notas)
+        }
+
         binding.statQmax.textResultLabel.text = getString(R.string.label_qmax)
         binding.statQmax.textResultValue.text = Formatters.formatMlS(study.qmax)
         ChipUtils.styleClasificacionChip(binding.statQmax.chipResultStatus, study.clasificacion)

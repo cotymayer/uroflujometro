@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -35,7 +36,10 @@ class MeasurementFragment : Fragment() {
 
     private val measurementViewModel: MeasurementViewModel by activityViewModels {
         val db = AppDatabase.getInstance(requireActivity().application)
-        MeasurementViewModel.provideFactory(StudyRepository(db.studyDao(), db.flowSampleDao(), db))
+        MeasurementViewModel.provideFactory(
+            StudyRepository(db.studyDao(), db.flowSampleDao(), db),
+            BleManager.getInstance(requireContext())
+        )
     }
 
     private val authViewModel: AuthViewModel by activityViewModels {
@@ -44,6 +48,10 @@ class MeasurementFragment : Fragment() {
 
     private var hasHandledFinish = false
     private var hasShownConnectionLostDialog = false
+    private var hasWarnedBatteryLow = false
+
+    /** Throttle del redibujo del gráfico: las muestras llegan a 10 Hz, no hace falta más de esto. */
+    private var lastChartRedrawAtMs = 0L
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -66,28 +74,66 @@ class MeasurementFragment : Fragment() {
 
         binding.buttonStopManually.setOnClickListener { stopManually() }
 
-        measurementViewModel.startMeasurement()
+        val sexo = currentSexo()
+        if (sexo == null) {
+            findNavController().popBackStack()
+            return
+        }
+        // El ViewModel se suscribe a las muestras/mensajes del dispositivo y RECIÉN
+        // DESPUÉS manda "INICIAR" (ver MeasurementViewModel.startMeasurement): así no se
+        // pierde ninguna muestra por una carrera entre el comando y la suscripción.
+        measurementViewModel.startMeasurement(sexo)
 
-        observeWeight()
         observeSamples()
+        observeLiveQmax()
         observeMeasurementState()
         observeBleConnection()
+        observeDeviceErrors()
+        observeBattery()
     }
 
     private fun currentSexo(): Sexo? = authViewModel.currentUser.value?.sexo
 
     private fun stopManually() {
-        val sexo = currentSexo() ?: return
-        measurementViewModel.stopMeasurement(sexo)
+        measurementViewModel.stopManually()
     }
 
-    private fun observeWeight() {
+    private fun observeDeviceErrors() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                bleManager.latestWeight.collect { weight ->
-                    if (weight == null) return@collect
-                    if (measurementViewModel.measurementState.value != MeasurementState.MEASURING) return@collect
-                    measurementViewModel.addSample(weight, System.currentTimeMillis())
+                measurementViewModel.deviceErrors.collect { reason ->
+                    Toast.makeText(
+                        requireContext(),
+                        getString(R.string.device_error_format, reason),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
+        }
+    }
+
+    private fun observeBattery() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                bleManager.batteryLow.collect { low ->
+                    if (low && !hasWarnedBatteryLow) {
+                        hasWarnedBatteryLow = true
+                        Toast.makeText(
+                            requireContext(),
+                            R.string.toast_battery_low_during_measurement,
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
+            }
+        }
+    }
+
+    private fun observeLiveQmax() {
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                measurementViewModel.liveQmax.collect { qmax ->
+                    binding.statQmaxParcial.textStatValue.text = Formatters.formatMlS(qmax)
                 }
             }
         }
@@ -97,45 +143,45 @@ class MeasurementFragment : Fragment() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 measurementViewModel.liveSamples.collect { samples ->
-                    updateChartAndStats(samples)
-                    checkAutoStop(samples)
+                    updateStats(samples)
+                    // El gráfico entero se redibuja acá (MPAndroidChart no soporta agregar un
+                    // punto incremental de forma simple sobre este mismo LineData compartido
+                    // entre 3 pantallas), así que limitamos la frecuencia real de redibujo a
+                    // ~5 Hz en vez de las 10 Hz a las que llegan las muestras: a esa velocidad
+                    // ya no se nota visualmente y se ahorra layout/measure innecesario.
+                    val now = System.currentTimeMillis()
+                    if (now - lastChartRedrawAtMs >= CHART_REDRAW_INTERVAL_MS) {
+                        lastChartRedrawAtMs = now
+                        redrawChart(samples)
+                    }
                 }
             }
         }
     }
 
-    private fun updateChartAndStats(samples: List<FlowSample>) {
-        val qmaxParcial = samples.maxOfOrNull { it.flujoMlS } ?: 0f
-        val currentFlow = samples.lastOrNull()?.flujoMlS ?: 0f
+    private fun updateStats(samples: List<FlowSample>) {
+        val currentFlow = samples.lastOrNull()?.flujoMlS?.coerceAtLeast(0f) ?: 0f
         val elapsedSeconds = if (samples.size >= 2) {
             (samples.last().timestamp - samples.first().timestamp) / 1000f
         } else {
             0f
         }
+        // Volumen en vivo = gramos de la ÚLTIMA muestra, no flujo integrado en el tiempo:
+        // una sola muestra perdida en el camino subestimaría un volumen integrado.
         val accumulatedVolume = samples.lastOrNull()?.pesoGramos ?: 0f
 
         binding.statFlowActual.textStatValue.text = Formatters.formatMlS(currentFlow)
         binding.statElapsedTime.textStatValue.text = Formatters.formatSeconds(elapsedSeconds)
         binding.statVolume.textStatValue.text = Formatters.formatMl(accumulatedVolume)
-        binding.statQmaxParcial.textStatValue.text = Formatters.formatMlS(qmaxParcial)
-
-        ChartUtils.renderFlowChart(binding.chartFlow, samples)
     }
 
-    private fun checkAutoStop(samples: List<FlowSample>) {
-        if (measurementViewModel.measurementState.value != MeasurementState.MEASURING) return
-        if (samples.isEmpty()) return
-
-        val lastTimestamp = samples.last().timestamp
-        val window = samples.filter { lastTimestamp - it.timestamp <= PLATEAU_WINDOW_MS }
-        val windowSpanMs = lastTimestamp - (window.firstOrNull()?.timestamp ?: lastTimestamp)
-        if (windowSpanMs < PLATEAU_WINDOW_MS) return
-
-        val variation = window.maxOf { it.pesoGramos } - window.minOf { it.pesoGramos }
-        if (variation <= PLATEAU_THRESHOLD_GRAMS) {
-            val sexo = currentSexo() ?: return
-            measurementViewModel.stopMeasurement(sexo)
-        }
+    private fun redrawChart(samples: List<FlowSample>) {
+        ChartUtils.renderFlowChart(
+            chart = binding.chartFlow,
+            samples = samples,
+            voidingStartMs = measurementViewModel.voidingStartMs.value,
+            voidingEndMs = measurementViewModel.voidingEndMs.value
+        )
     }
 
     private fun observeMeasurementState() {
@@ -146,6 +192,13 @@ class MeasurementFragment : Fragment() {
                         View.VISIBLE
                     } else {
                         View.GONE
+                    }
+
+                    if (state != MeasurementState.MEASURING) {
+                        // Redibujo final sin throttle: que la curva mostrada acá coincida
+                        // exacto con la que se va a ver en Resultados, sin puntos de más
+                        // que se hayan perdido por el límite de ~5 Hz de arriba.
+                        redrawChart(measurementViewModel.liveSamples.value)
                     }
 
                     if (state == MeasurementState.FINISHED && !hasHandledFinish) {
@@ -166,7 +219,7 @@ class MeasurementFragment : Fragment() {
         }
     }
 
-    private fun navigateToResults() {
+    private fun navigateToResults(notas: String? = null) {
         val userId = authViewModel.currentUser.value?.id
         val sexo = currentSexo()
         if (userId == null || sexo == null) {
@@ -176,7 +229,7 @@ class MeasurementFragment : Fragment() {
         // Persistimos el estudio antes de mostrar Resultados: es lo que hace que después
         // aparezca en Home ("último estudio") y en Historial.
         viewLifecycleOwner.lifecycleScope.launch {
-            measurementViewModel.saveStudy(userId, sexo)
+            measurementViewModel.saveStudy(userId, sexo, notas)
             findNavController().navigate(R.id.action_measurementFragment_to_resultsFragment)
         }
     }
@@ -186,7 +239,9 @@ class MeasurementFragment : Fragment() {
             .setTitle(R.string.dialog_insufficient_volume_title)
             .setMessage(getString(R.string.dialog_insufficient_volume_message, volume.toInt()))
             .setCancelable(false)
-            .setPositiveButton(R.string.btn_save_anyway) { _, _ -> navigateToResults() }
+            .setPositiveButton(R.string.btn_save_anyway) { _, _ ->
+                navigateToResults(getString(R.string.study_invalid_reason_low_volume))
+            }
             .setNegativeButton(R.string.btn_discard_and_repeat) { _, _ ->
                 measurementViewModel.reset()
                 findNavController().popBackStack(R.id.preMeasurementFragment, false)
@@ -228,8 +283,7 @@ class MeasurementFragment : Fragment() {
     }
 
     companion object {
-        private const val PLATEAU_WINDOW_MS = 5000L
-        private const val PLATEAU_THRESHOLD_GRAMS = 2f
         private const val MIN_VOLUME_ML = 150f
+        private const val CHART_REDRAW_INTERVAL_MS = 200L // ~5 Hz
     }
 }

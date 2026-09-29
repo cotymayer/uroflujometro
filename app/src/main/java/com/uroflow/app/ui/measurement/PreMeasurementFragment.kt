@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
@@ -12,6 +13,8 @@ import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.uroflow.app.R
 import com.uroflow.app.ble.BleManager
+import com.uroflow.app.ble.BleMessage
+import com.uroflow.app.ble.BleState
 import com.uroflow.app.data.local.AppDatabase
 import com.uroflow.app.databinding.FragmentPreMeasurementBinding
 import com.uroflow.app.repository.StudyRepository
@@ -19,6 +22,12 @@ import com.uroflow.app.viewmodel.MeasurementState
 import com.uroflow.app.viewmodel.MeasurementViewModel
 import kotlinx.coroutines.launch
 
+/**
+ * La tara la calcula el propio firmware del ESP32 (promedia N muestras y valida estabilidad):
+ * esta pantalla solo dispara el comando "TARA" por BLE y refleja el resultado que llega
+ * como TARA_OK / TARA_INESTABLE. No hay peso en vivo para mostrar antes de iniciar la
+ * medición porque el firmware no transmite datos fuera de una tara o una medición.
+ */
 class PreMeasurementFragment : Fragment() {
 
     private var _binding: FragmentPreMeasurementBinding? = null
@@ -28,11 +37,11 @@ class PreMeasurementFragment : Fragment() {
 
     private val measurementViewModel: MeasurementViewModel by activityViewModels {
         val db = AppDatabase.getInstance(requireActivity().application)
-        MeasurementViewModel.provideFactory(StudyRepository(db.studyDao(), db.flowSampleDao(), db))
+        MeasurementViewModel.provideFactory(
+            StudyRepository(db.studyDao(), db.flowSampleDao(), db),
+            BleManager.getInstance(requireContext())
+        )
     }
-
-    /** Lecturas de peso acumuladas durante la tara actual, para evaluar estabilidad. */
-    private val tareReadings = mutableListOf<Float>()
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -59,7 +68,7 @@ class PreMeasurementFragment : Fragment() {
             }
         }
 
-        observeWeight()
+        observeBleMessages()
         observeMeasurementState()
     }
 
@@ -75,40 +84,40 @@ class PreMeasurementFragment : Fragment() {
     }
 
     private fun startTare() {
-        tareReadings.clear()
-        binding.textTareProgress.text = getString(R.string.tare_progress_format, 0, TARE_SAMPLE_COUNT)
+        if (bleManager.bleState.value != BleState.CONNECTED) {
+            Toast.makeText(requireContext(), R.string.tare_error_not_connected, Toast.LENGTH_SHORT).show()
+            return
+        }
         measurementViewModel.startTare()
+        bleManager.sendTare()
     }
 
-    private fun observeWeight() {
+    private fun observeBleMessages() {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                bleManager.latestWeight.collect { weight ->
-                    if (weight == null) return@collect
-
-                    binding.textCurrentWeight.text = getString(R.string.weight_grams_format, weight)
-
-                    if (measurementViewModel.measurementState.value == MeasurementState.TARING) {
-                        onTareReading(weight)
-                    }
-                }
+                bleManager.messages.collect { message -> handleBleMessage(message) }
             }
         }
     }
 
-    private fun onTareReading(weight: Float) {
-        tareReadings.add(weight)
-        binding.textTareProgress.text =
-            getString(R.string.tare_progress_format, tareReadings.size, TARE_SAMPLE_COUNT)
-
-        if (tareReadings.size >= TARE_SAMPLE_COUNT) {
-            val variation = (tareReadings.max() - tareReadings.min())
-            if (variation <= TARE_STABILITY_THRESHOLD_GRAMS) {
-                measurementViewModel.tareCompleted()
-            } else {
+    private fun handleBleMessage(message: BleMessage) {
+        when (message) {
+            BleMessage.TareOk -> measurementViewModel.tareCompleted()
+            is BleMessage.TareUnstable -> {
+                binding.textTareErrorMessage.text = if (message.rangoGramos != null) {
+                    getString(R.string.tare_unstable_message_format, message.rangoGramos)
+                } else {
+                    getString(R.string.tare_unstable_message)
+                }
                 measurementViewModel.tareFailed()
             }
-            tareReadings.clear()
+            is BleMessage.DeviceError -> {
+                if (measurementViewModel.measurementState.value == MeasurementState.TARING) {
+                    binding.textTareErrorMessage.text = getString(R.string.device_error_format, message.reason)
+                    measurementViewModel.tareFailed()
+                }
+            }
+            else -> Unit
         }
     }
 
@@ -136,10 +145,5 @@ class PreMeasurementFragment : Fragment() {
     override fun onDestroyView() {
         super.onDestroyView()
         _binding = null
-    }
-
-    companion object {
-        private const val TARE_SAMPLE_COUNT = 10
-        private const val TARE_STABILITY_THRESHOLD_GRAMS = 3f
     }
 }

@@ -14,6 +14,7 @@ import androidx.navigation.NavController
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.uroflow.app.R
+import com.uroflow.app.ble.BleManager
 import com.uroflow.app.data.local.AppDatabase
 import com.uroflow.app.data.model.Clasificacion
 import com.uroflow.app.databinding.FragmentResultsBinding
@@ -37,7 +38,10 @@ class ResultsFragment : Fragment() {
 
     private val measurementViewModel: MeasurementViewModel by activityViewModels {
         val db = AppDatabase.getInstance(requireActivity().application)
-        MeasurementViewModel.provideFactory(StudyRepository(db.studyDao(), db.flowSampleDao(), db))
+        MeasurementViewModel.provideFactory(
+            StudyRepository(db.studyDao(), db.flowSampleDao(), db),
+            BleManager.getInstance(requireContext())
+        )
     }
 
     private val authViewModel: AuthViewModel by activityViewModels {
@@ -111,6 +115,8 @@ class ResultsFragment : Fragment() {
         ChipUtils.styleClasificacionChip(binding.statVolumeTotal.chipResultStatus, results.clasificacion)
 
         binding.textTqmax.text = getString(R.string.label_tqmax_value, Formatters.formatSeconds(results.tqmax))
+        binding.textTiempoFlujo.text =
+            getString(R.string.label_tiempo_flujo_value, Formatters.formatSeconds(results.tFlujo))
         binding.textQr.text = getString(R.string.label_qr_value, "%.2f".format(results.qr))
         if (sexo != null) {
             binding.textIcsReference.text = getString(
@@ -119,10 +125,18 @@ class ResultsFragment : Fragment() {
             )
         }
 
+        val invalidReason = measurementViewModel.invalidReason.value
+        binding.textInvalidBanner.visibility = if (invalidReason != null) View.VISIBLE else View.GONE
+        if (invalidReason != null) {
+            binding.textInvalidBanner.text = getString(R.string.label_study_invalid_banner, invalidReason)
+        }
+
         ChartUtils.renderFlowChart(
-            binding.chartFlowResults,
-            measurementViewModel.liveSamples.value,
-            results.tqmax
+            chart = binding.chartFlowResults,
+            samples = measurementViewModel.liveSamples.value,
+            tQmaxSeconds = results.tqmax,
+            voidingStartMs = measurementViewModel.voidingStartMs.value,
+            voidingEndMs = measurementViewModel.voidingEndMs.value
         )
     }
 

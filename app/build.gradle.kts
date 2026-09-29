@@ -11,7 +11,7 @@ android {
 
     defaultConfig {
         applicationId = "com.uroflow.app"
-        minSdk = 26
+        minSdk = 24
         targetSdk = 37
         versionCode = 1
         versionName = "1.0"
@@ -33,6 +33,15 @@ android {
 
     buildFeatures {
         viewBinding = true
+    }
+
+    testOptions {
+        unitTests {
+            // BleDataParser llama a android.util.Log, que en un test JVM puro (sin
+            // Robolectric) tira "not mocked" por defecto. Con esto, esas llamadas
+            // simplemente devuelven 0 en vez de explotar.
+            isReturnDefaultValues = true
+        }
     }
 }
 
@@ -66,6 +75,7 @@ dependencies {
 
     // Tests
     testImplementation(libs.junit)
+    testImplementation("org.jetbrains.kotlinx:kotlinx-coroutines-test:1.7.3")
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
 }

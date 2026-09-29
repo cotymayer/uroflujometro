@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.uroflow.app.data.local.AppDatabase
+import com.uroflow.app.data.local.SessionManager
 import com.uroflow.app.data.model.FlowSample
 import com.uroflow.app.data.model.Study
 import com.uroflow.app.repository.StudyRepository
@@ -15,9 +16,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
+/** Historial de estudios del paciente con sesión activa (no mezcla estudios entre pacientes). */
 class HistoryViewModel(
     application: Application,
-    private val studyRepository: StudyRepository
+    private val studyRepository: StudyRepository,
+    private val userId: Long
 ) : AndroidViewModel(application) {
 
     private val _studies = MutableStateFlow<List<Study>>(emptyList())
@@ -33,7 +36,7 @@ class HistoryViewModel(
 
     init {
         viewModelScope.launch {
-            studyRepository.getAllStudies().collect { list ->
+            studyRepository.getStudiesForUser(userId).collect { list ->
                 _studies.value = list
             }
         }
@@ -68,7 +71,8 @@ class HistoryViewModel(
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
                     val db = AppDatabase.getInstance(application)
                     val repository = StudyRepository(db.studyDao(), db.flowSampleDao(), db)
-                    return HistoryViewModel(application, repository) as T
+                    val userId = SessionManager(application).getSessionUserId()
+                    return HistoryViewModel(application, repository, userId) as T
                 }
             }
     }

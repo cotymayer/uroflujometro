@@ -17,7 +17,9 @@ class UserRepository(
         userDao.insert(user.toEntity())
     }
 
-    fun getFirstUser(): Flow<User?> = userDao.getFirstUser().map { it?.toModel() }
+    fun getUserById(id: Long): Flow<User?> = userDao.getUserById(id).map { it?.toModel() }
+
+    fun getAllUsers(): Flow<List<User>> = userDao.getAllUsers().map { list -> list.map { it.toModel() } }
 
     suspend fun updateUser(user: User) = withContext(Dispatchers.IO) {
         userDao.updateUser(user.toEntity())
