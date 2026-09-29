@@ -17,8 +17,8 @@ interface UserDao {
     @Query("SELECT * FROM users WHERE id = :id")
     fun getUserById(id: Long): Flow<UserEntity?>
 
-    @Query("SELECT * FROM users LIMIT 1")
-    fun getFirstUser(): Flow<UserEntity?>
+    @Query("SELECT * FROM users ORDER BY nombre ASC, apellido ASC")
+    fun getAllUsers(): Flow<List<UserEntity>>
 
     @Update
     suspend fun updateUser(user: UserEntity)

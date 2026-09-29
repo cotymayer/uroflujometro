@@ -13,14 +13,11 @@ interface StudyDao {
     @Insert
     suspend fun insert(study: StudyEntity): Long
 
-    @Query("SELECT * FROM studies ORDER BY fecha_hora DESC")
-    fun getAllStudies(): Flow<List<StudyEntity>>
+    @Query("SELECT * FROM studies WHERE userId = :userId ORDER BY fecha_hora DESC")
+    fun getStudiesByUserId(userId: Long): Flow<List<StudyEntity>>
 
     @Query("SELECT * FROM studies WHERE id = :id")
     fun getStudyById(id: Long): Flow<StudyEntity?>
-
-    @Query("SELECT * FROM studies ORDER BY fecha_hora DESC LIMIT 1")
-    fun getLastStudy(): Flow<StudyEntity?>
 
     @Delete
     suspend fun deleteStudy(study: StudyEntity)

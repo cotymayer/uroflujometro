@@ -5,9 +5,21 @@
     <string name="content_desc_back">Volver</string>
     <string name="content_desc_menu">Más opciones</string>
     <string name="content_desc_bluetooth">Bluetooth</string>
+    <string name="content_desc_logout">Cerrar sesión</string>
     <string name="btn_retry">Reintentar</string>
     <string name="btn_delete">Eliminar</string>
     <string name="btn_cancel">Cancelar</string>
+
+    <!-- Login -->
+    <string name="login_title">¿Quién va a usar el dispositivo?</string>
+    <string name="login_subtitle">Elegí tu perfil o creá uno nuevo</string>
+    <string name="login_no_patients">Todavía no hay pacientes registrados en este dispositivo</string>
+    <string name="btn_new_patient">Nuevo paciente</string>
+    <string name="user_full_name_format">%1$s %2$s</string>
+    <string name="user_detail_format">%1$d años · %2$s</string>
+    <string name="dialog_logout_title">Cerrar sesión</string>
+    <string name="dialog_logout_message">El dispositivo va a quedar disponible para que lo use otro paciente. ¿Cerrar sesión?</string>
+    <string name="btn_logout">Cerrar sesión</string>
 
     <!-- Register -->
     <string name="register_title">Crear perfil</string>
@@ -25,13 +37,14 @@
     <string name="splash_tagline">Uroflujómetro portátil</string>
 
     <!-- Home -->
-    <string name="home_greeting">Hola 👋</string>
+    <string name="home_greeting_format">Hola, %1$s 👋</string>
     <string name="device_disconnected">Sin dispositivo conectado</string>
     <string name="device_connected">Dispositivo conectado</string>
     <string name="device_connected_named">%1$s conectado</string>
     <string name="btn_connect">Conectar</string>
     <string name="btn_reconnect">Reconectar</string>
-    <string name="battery_level">Batería: %1$d%%</string>
+    <string name="battery_voltage_format">Batería: %1$.2f V</string>
+    <string name="battery_low_label">Batería baja ⚠ (%1$.2f V)</string>
     <string name="label_last_study">Último estudio</string>
     <string name="no_studies_yet">Aún no realizaste ningún estudio</string>
     <string name="label_volume_value">Volumen: %1$s</string>
@@ -63,33 +76,40 @@
     <string name="step2_description">Asegurate de que esté nivelado</string>
     <string name="step3_description">Presioná Tarar y esperá la confirmación</string>
     <string name="step4_description">Cuando aparezca Listo, iniciá la micción</string>
-    <string name="label_current_weight">Peso actual</string>
-    <string name="weight_grams_format">%1$.1f g</string>
     <string name="btn_tare">Tarar</string>
     <string name="tare_in_progress">Tarando…</string>
-    <string name="tare_progress_format">%1$d/%2$d</string>
     <string name="tare_completed">Tara completada</string>
     <string name="tare_unstable_title">Tara inestable</string>
     <string name="tare_unstable_message">El peso no se mantuvo estable durante la tara. Volvé a intentarlo sin mover el dispositivo.</string>
+    <string name="tare_unstable_message_format">El peso varió %1$.1f g durante la tara. Volvé a intentarlo sin mover el dispositivo.</string>
+    <string name="tare_error_not_connected">Conectá el dispositivo antes de tarar</string>
     <string name="warning_do_not_move_device">No muevas el dispositivo durante la medición</string>
     <string name="btn_start_measurement">Iniciar medición</string>
 
     <!-- Medición -->
     <string name="measurement_title">Midiendo</string>
     <string name="rec_indicator">● REC</string>
+    <!-- Ejes del gráfico Q(t): Y es flujo (ml/s), NO volumen. Lo comparten Medición,
+         Resultados y Detalle de estudio, que grafican la misma curva. -->
+    <string name="axis_label_flow">Flujo Q (ml/s)</string>
+    <string name="axis_label_time">Tiempo (s)</string>
     <string name="stat_flow_actual">Flujo actual</string>
     <string name="stat_elapsed_time">Tiempo transcurrido</string>
     <string name="stat_volume">Vol. acumulado</string>
     <string name="stat_qmax_parcial">Qmax parcial</string>
     <string name="btn_stop_manually">Detener manualmente</string>
-    <string name="dialog_insufficient_volume_title">Volumen insuficiente</string>
-    <string name="dialog_insufficient_volume_message">Volumen insuficiente (%1$d ml). La ICS recomienda mínimo 150ml para resultados confiables.</string>
-    <string name="btn_save_anyway">Guardar igual</string>
+    <string name="dialog_insufficient_volume_title">Volumen menor a 150 ml</string>
+    <string name="dialog_insufficient_volume_message">Volumen menor a 150 ml (%1$d ml): el estudio no es interpretable según la ICS. Podés guardarlo igual marcado como no válido (útil para pruebas) o descartarlo y repetir.</string>
+    <string name="study_invalid_reason_low_volume">Volumen menor a 150 ml: estudio no interpretable</string>
+    <string name="label_study_invalid_banner">⚠ Estudio no válido: %1$s</string>
+    <string name="btn_save_anyway">Guardar igual (no válido)</string>
     <string name="btn_discard_and_repeat">Descartar y repetir</string>
     <string name="dialog_connection_lost_title">Conexión perdida</string>
     <string name="dialog_connection_lost_message">Los datos hasta ahora se guardaron parcialmente.</string>
     <string name="btn_view_partial_data">Ver datos parciales</string>
     <string name="btn_discard_study">Descartar estudio</string>
+    <string name="device_error_format">Error del dispositivo: %1$s</string>
+    <string name="toast_battery_low_during_measurement">Batería baja: terminá la medición pronto</string>
 
     <!-- Resultados -->
     <string name="results_title">Resultados</string>
@@ -106,6 +126,7 @@
     <string name="btn_show_full_detail">Ver detalle completo</string>
     <string name="btn_hide_full_detail">Ocultar detalle</string>
     <string name="label_tqmax_value">TQmax: %1$s</string>
+    <string name="label_tiempo_flujo_value">Tiempo de flujo: %1$s</string>
     <string name="label_qr_value">QR (Qavg/Qmax): %1$s</string>
     <string name="label_ics_reference_value">Referencia ICS: Qmax mínimo esperado %1$.1f ml/s</string>
     <string name="results_disclaimer">Estos resultados no constituyen un diagnóstico clínico.</string>
@@ -113,7 +134,7 @@
     <string name="export_sheet_title">Exportar estudio</string>
     <string name="export_download_pdf">Descargar PDF en el celular</string>
     <string name="export_send_email">Enviar por mail</string>
-    <string name="export_pdf_saved">PDF guardado en Descargas</string>
+    <string name="export_pdf_saved">PDF guardado en el celular</string>
     <string name="export_error">No se pudo exportar el estudio</string>
     <string name="export_email_subject">Reporte de uroflujometría — UroFlow</string>
 

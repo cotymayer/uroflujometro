@@ -149,8 +149,15 @@ object ReportGenerator {
                 resolver.update(uri, values, null, null)
                 uri
             } else {
-                @Suppress("DEPRECATION")
-                val downloadsDir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
+                // Pre-Android 10: NO usamos la carpeta pública de Descargas. Escribir ahí
+                // requiere el permiso en tiempo de ejecución WRITE_EXTERNAL_STORAGE (obligatorio
+                // desde Android 6, sin importar minSdk), que esta app nunca pide con un diálogo;
+                // sin ese permiso, File.outputStream() tira SecurityException y quedaba
+                // silenciada acá, mostrando "no se pudo exportar". La carpeta específica de la
+                // app en almacenamiento externo (Android/data/<paquete>/files/Download) no
+                // necesita ningún permiso en ninguna versión y alcanza para compartir el PDF.
+                val downloadsDir = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS)
+                    ?: return null
                 if (!downloadsDir.exists()) downloadsDir.mkdirs()
                 val file = File(downloadsDir, fileName)
                 file.outputStream().use { output -> document.writeTo(output) }
