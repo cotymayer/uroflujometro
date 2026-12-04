@@ -106,6 +106,49 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/padding_md"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="18dp"
+                    android:layout_height="150dp">
+
+                    <TextView
+                        android:layout_width="150dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:gravity="center"
+                        android:rotation="270"
+                        android:text="@string/axis_label_volume"
+                        android:textColor="@color/color_text_secondary"
+                        android:textSize="11sp" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <com.github.mikephil.charting.charts.LineChart
+                        android:id="@+id/chartVolumeResults"
+                        android:layout_width="match_parent"
+                        android:layout_height="150dp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:gravity="center"
+                        android:text="@string/axis_label_time"
+                        android:textColor="@color/color_text_secondary"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/padding_lg"
                 android:orientation="horizontal">
 
@@ -199,6 +242,17 @@
                     android:textColor="@color/color_text_secondary"
                     android:textSize="13sp"
                     tools:text="Referencia ICS: Qmax mínimo esperado 15.0 ml/s" />
+
+                <TextView
+                    android:id="@+id/textVoidLine"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/padding_sm"
+                    android:fontFamily="monospace"
+                    android:textColor="@color/color_text_primary"
+                    android:textSize="13sp"
+                    android:textStyle="bold"
+                    tools:text="VOID: 17/180/–" />
             </LinearLayout>
 
             <TextView

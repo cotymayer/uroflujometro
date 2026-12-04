@@ -38,7 +38,7 @@ class PreMeasurementFragment : Fragment() {
     private val measurementViewModel: MeasurementViewModel by activityViewModels {
         val db = AppDatabase.getInstance(requireActivity().application)
         MeasurementViewModel.provideFactory(
-            StudyRepository(db.studyDao(), db.flowSampleDao(), db),
+            StudyRepository(db.studyDao(), db.flowSampleDao(), db, db.rawMassSampleDao()),
             BleManager.getInstance(requireContext())
         )
     }

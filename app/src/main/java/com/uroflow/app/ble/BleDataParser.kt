@@ -5,7 +5,7 @@ import android.util.Log
 /**
  * Mensajes del protocolo UART de texto plano que expone el firmware del ESP32 (ver enviar()
  * en el sketch): TARA_EN_CURSO | TARA_OK | TARA_INESTABLE,<rango> | MEDICION_INICIADA |
- * MEDICION_DETENIDA | D,<ms>,<g>,<q_ml_s> | INICIO,<ms> | FIN,<ms> |
+ * MEDICION_DETENIDA | D,<ms>,<g>,<q_ml_s> | M,<ms>,<masa_g> | INICIO,<ms> | FIN,<ms> |
  * RESUMEN,<vol_ml>,<qmax>,<qavg>,<t_flujo_s>,<t_miccion_s>,<t_a_qmax_s> |
  * BAT,<vbat> | BAT_BAJA | BAT_OK | HX_ERR,<a>,<b>,<c> | CAL_OK,<cuentas_por_gramo> |
  * ERR:<motivo>
@@ -13,6 +13,15 @@ import android.util.Log
  * El flujo (q) y el fin de la micción ya los calcula el firmware (pendiente por mínimos
  * cuadrados sobre el peso filtrado + detección por umbral de Q): la app solo muestra esos
  * valores, no los vuelve a derivar a partir del peso crudo.
+ *
+ * "M,<ms>,<masa_g>" es la masa neta tareada y calibrada de CADA lectura del HX711, sin
+ * promediar ni derivar (a diferencia de "D"): lo manda el firmware nuevo (ver
+ * `uroflujometro_esp32_validacionDoc.ino`) solo para que la app la guarde con el estudio por
+ * trazabilidad (sección 8.1.1); no se usa para calcular ningún parámetro ni la curva en vivo
+ * (se probó recalcular con un filtro Butterworth sobre esta serie y las curvas salían peor
+ * que con el camino de "D" de siempre, ver [com.uroflow.app.viewmodel.MeasurementViewModel]).
+ * Un firmware viejo que no manda "M" no rompe nada: ese estudio simplemente no guarda masas
+ * crudas.
  */
 sealed class BleMessage {
     object TareStarted : BleMessage()
@@ -21,6 +30,7 @@ sealed class BleMessage {
     object MeasurementStarted : BleMessage()
     object MeasurementStopped : BleMessage()
     data class Sample(val elapsedMs: Long, val gramos: Float, val flujoMlS: Float) : BleMessage()
+    data class MassSample(val elapsedMs: Long, val masaG: Float) : BleMessage()
     data class VoidingStarted(val elapsedMs: Long) : BleMessage()
     data class VoidingEnded(val elapsedMs: Long) : BleMessage()
     data class Summary(
@@ -81,6 +91,17 @@ object BleDataParser {
                 val flujo = parts.getOrNull(3)?.toFloatOrNull()
                 if (ms != null && gramos != null && flujo != null) {
                     BleMessage.Sample(ms, gramos, flujo)
+                } else {
+                    BleMessage.Unknown
+                }
+            }
+
+            line.startsWith("M,") -> {
+                val parts = line.split(",")
+                val ms = parts.getOrNull(1)?.toLongOrNull()
+                val masa = parts.getOrNull(2)?.toFloatOrNull()
+                if (ms != null && masa != null) {
+                    BleMessage.MassSample(ms, masa)
                 } else {
                     BleMessage.Unknown
                 }

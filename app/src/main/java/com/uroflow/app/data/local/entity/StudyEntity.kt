@@ -42,7 +42,9 @@ data class StudyEntity(
     @ColumnInfo(name = "clasificacion")
     val clasificacion: String,
     @ColumnInfo(name = "notas")
-    val notas: String?
+    val notas: String?,
+    @ColumnInfo(name = "t_flujo", defaultValue = "0")
+    val tFlujo: Float = 0f
 )
 
 fun StudyEntity.toModel(): Study = Study(
@@ -56,7 +58,8 @@ fun StudyEntity.toModel(): Study = Study(
     volumenTotal = volumenTotal,
     qr = qr,
     clasificacion = Clasificacion.valueOf(clasificacion),
-    notas = notas
+    notas = notas,
+    tFlujo = tFlujo
 )
 
 fun Study.toEntity(): StudyEntity = StudyEntity(
@@ -70,5 +73,6 @@ fun Study.toEntity(): StudyEntity = StudyEntity(
     volumenTotal = volumenTotal,
     qr = qr,
     clasificacion = clasificacion.name,
-    notas = notas
+    notas = notas,
+    tFlujo = tFlujo
 )

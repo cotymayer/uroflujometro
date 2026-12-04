@@ -8,8 +8,8 @@ import com.uroflow.app.R
 import com.uroflow.app.data.model.Clasificacion
 
 /**
- * Estiliza los Chip de Material como "pills" de estado (Normal/Bajo, Completo/Revisar),
- * reutilizado en Home, Resultados, Historial y Detalle de estudio.
+ * Estiliza los Chip de Material como "pills" de estado (Normal/Bajo/No evaluable,
+ * Completo/Revisar), reutilizado en Home, Resultados, Historial y Detalle de estudio.
  */
 object ChipUtils {
 
@@ -24,12 +24,19 @@ object ChipUtils {
         chip.isFocusable = false
     }
 
+    /** Mismo color en todos lados (chips acá, barras del gráfico de evolución, PDF). */
+    fun colorResFor(clasificacion: Clasificacion): Int = when (clasificacion) {
+        Clasificacion.NORMAL -> R.color.color_accent
+        Clasificacion.BAJO -> R.color.color_warning
+        Clasificacion.NO_EVALUABLE -> R.color.color_text_muted
+    }
+
     fun styleClasificacionChip(chip: Chip, clasificacion: Clasificacion) {
-        when (clasificacion) {
-            Clasificacion.NORMAL ->
-                styleChip(chip, chip.context.getString(R.string.label_normal), R.color.color_accent)
-            Clasificacion.BAJO ->
-                styleChip(chip, chip.context.getString(R.string.label_bajo), R.color.color_warning)
+        val textRes = when (clasificacion) {
+            Clasificacion.NORMAL -> R.string.label_normal
+            Clasificacion.BAJO -> R.string.label_bajo
+            Clasificacion.NO_EVALUABLE -> R.string.label_no_evaluable
         }
+        styleChip(chip, chip.context.getString(textRes), colorResFor(clasificacion))
     }
 }

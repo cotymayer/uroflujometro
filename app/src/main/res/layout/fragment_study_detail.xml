@@ -114,6 +114,49 @@
                 </LinearLayout>
             </LinearLayout>
 
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/padding_md"
+                android:orientation="horizontal">
+
+                <FrameLayout
+                    android:layout_width="18dp"
+                    android:layout_height="150dp">
+
+                    <TextView
+                        android:layout_width="150dp"
+                        android:layout_height="18dp"
+                        android:layout_gravity="center"
+                        android:gravity="center"
+                        android:rotation="270"
+                        android:text="@string/axis_label_volume"
+                        android:textColor="@color/color_text_secondary"
+                        android:textSize="11sp" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <com.github.mikephil.charting.charts.LineChart
+                        android:id="@+id/chartVolumeDetail"
+                        android:layout_width="match_parent"
+                        android:layout_height="150dp" />
+
+                    <TextView
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:gravity="center"
+                        android:text="@string/axis_label_time"
+                        android:textColor="@color/color_text_secondary"
+                        android:textSize="11sp" />
+                </LinearLayout>
+            </LinearLayout>
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -211,6 +254,17 @@
                         android:textColor="@color/color_text_secondary"
                         android:textSize="13sp"
                         tools:text="Paciente: Femenino, 34 años. Qmax mínimo esperado: 15.0 ml/s" />
+
+                    <TextView
+                        android:id="@+id/textVoidLineDetail"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/padding_sm"
+                        android:fontFamily="monospace"
+                        android:textColor="@color/color_text_primary"
+                        android:textSize="13sp"
+                        android:textStyle="bold"
+                        tools:text="VOID: 17/180/–" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
@@ -227,6 +281,18 @@
                 app:strokeColor="@color/color_primary" />
 
             <com.google.android.material.button.MaterialButton
+                android:id="@+id/buttonSaveImage"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/padding_md"
+                android:paddingVertical="@dimen/padding_sm"
+                android:text="@string/export_save_image"
+                android:textColor="@color/color_primary"
+                app:cornerRadius="@dimen/corner_radius"
+                app:strokeColor="@color/color_primary" />
+
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/buttonSendEmail"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -236,6 +302,18 @@
                 android:text="@string/export_send_email"
                 android:textColor="@android:color/white"
                 app:cornerRadius="@dimen/corner_radius" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/buttonExportCsv"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/padding_md"
+                android:paddingVertical="@dimen/padding_sm"
+                android:text="@string/export_csv"
+                android:textColor="@color/color_primary"
+                app:cornerRadius="@dimen/corner_radius"
+                app:strokeColor="@color/color_primary" />
 
         </LinearLayout>
     </ScrollView>

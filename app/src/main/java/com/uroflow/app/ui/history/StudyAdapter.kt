@@ -10,6 +10,7 @@ import com.uroflow.app.data.model.Study
 import com.uroflow.app.databinding.ItemStudyBinding
 import com.uroflow.app.utils.ChipUtils
 import com.uroflow.app.utils.Formatters
+import kotlin.math.roundToInt
 
 class StudyAdapter(
     private val onStudyClick: (Study) -> Unit
@@ -30,15 +31,11 @@ class StudyAdapter(
             binding.textStudyDate.text = Formatters.formatDateShort(study.fechaHora)
             binding.textStudyDetails.text = context.getString(
                 R.string.study_summary_format,
-                Formatters.formatMl(study.volumenTotal),
+                Formatters.formatMlRounded10(study.volumenTotal),
                 Formatters.formatSeconds(study.tvoid)
             )
-            val qmaxText = context.getString(R.string.label_qmax_value, "%.1f".format(study.qmax))
-            val colorRes = if (study.clasificacion == com.uroflow.app.data.model.Clasificacion.NORMAL) {
-                R.color.color_accent
-            } else {
-                R.color.color_warning
-            }
+            val qmaxText = context.getString(R.string.label_qmax_value, study.qmax.roundToInt().toString())
+            val colorRes = ChipUtils.colorResFor(study.clasificacion)
             ChipUtils.styleChip(binding.chipStudyQmax, qmaxText, colorRes)
 
             binding.root.setOnClickListener { onStudyClick(study) }
