@@ -24,6 +24,7 @@ import com.uroflow.app.data.model.FlowSample
 import com.uroflow.app.data.model.Study
 import com.uroflow.app.data.model.User
 import com.uroflow.app.databinding.FragmentResultsBinding
+import com.uroflow.app.pdf.CsvExportHelper
 import com.uroflow.app.pdf.PdfExportHelper
 import com.uroflow.app.repository.StudyRepository
 import com.uroflow.app.utils.ChartUtils
@@ -114,8 +115,7 @@ class ResultsFragment : Fragment() {
         val sexo = authViewModel.currentUser.value?.sexo
 
         val (statusText, statusColor) = when (results.clasificacion) {
-            Clasificacion.NORMAL -> getString(R.string.label_complete) to R.color.color_accent
-            Clasificacion.BAJO -> getString(R.string.label_review) to R.color.color_warning
+            Clasificacion.NORMAL, Clasificacion.BAJO -> getString(R.string.label_complete) to R.color.color_accent
             Clasificacion.NO_EVALUABLE -> getString(R.string.label_no_evaluable) to R.color.color_text_muted
         }
         ChipUtils.styleChip(binding.chipStatus, statusText, statusColor)
@@ -125,7 +125,7 @@ class ResultsFragment : Fragment() {
         ChipUtils.styleClasificacionChip(binding.statQmax.chipResultStatus, results.clasificacion)
 
         binding.statQavg.textResultLabel.text = getString(R.string.label_qavg)
-        binding.statQavg.textResultValue.text = Formatters.formatMlS(results.qavg)
+        binding.statQavg.textResultValue.text = Formatters.formatMlSRounded(results.qavg)
         ChipUtils.styleClasificacionChip(binding.statQavg.chipResultStatus, results.clasificacion)
 
         binding.statTvoid.textResultLabel.text = getString(R.string.label_tvoid)
@@ -140,13 +140,8 @@ class ResultsFragment : Fragment() {
         binding.textTiempoFlujo.text =
             getString(R.string.label_tiempo_flujo_value, Formatters.formatSeconds(results.tFlujo))
         binding.textQr.text = getString(R.string.label_qr_value, "%.2f".format(results.qr))
-        if (sexo != null) {
-            binding.textIcsReference.text = getString(
-                R.string.label_ics_reference_value,
-                IcsReference.getQmaxReference(sexo)
-            )
-        }
-        binding.textVoidLine.text = Formatters.formatVoidLine(results.qmax, results.volumenTotal)
+        // Sin valores de referencia ni nomograma.
+        binding.textIcsReference.visibility = View.GONE
 
         val invalidReason = measurementViewModel.invalidReason.value
         binding.textInvalidBanner.visibility = if (invalidReason != null) View.VISIBLE else View.GONE
@@ -184,7 +179,7 @@ class ResultsFragment : Fragment() {
         }
         sheetView.findViewById<View>(R.id.optionExportCsv).setOnClickListener {
             dialog.dismiss()
-            exportCsv { Toast.makeText(requireContext(), R.string.export_csv_saved, Toast.LENGTH_SHORT).show() }
+            exportCsv { uri -> startActivity(CsvExportHelper.buildShareIntent(requireContext(), uri)) }
         }
 
         dialog.show()

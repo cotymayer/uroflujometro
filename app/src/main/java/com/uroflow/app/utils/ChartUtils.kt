@@ -117,18 +117,6 @@ object ChartUtils {
         chart.axisLeft.setDrawGridLines(true)
         chart.axisLeft.textColor = ContextCompat.getColor(chart.context, R.color.color_text_secondary)
         chart.axisLeft.removeAllLimitLines()
-        if (qmax != null) {
-            chart.axisLeft.addLimitLine(
-                LimitLine(qmax, "Qmax ${qmax.roundToInt()} ml/s").apply {
-                    lineColor = ContextCompat.getColor(chart.context, R.color.color_error)
-                    lineWidth = 1f
-                    textColor = ContextCompat.getColor(chart.context, R.color.color_error)
-                    textSize = 9f
-                    enableDashedLine(6f, 6f, 0f)
-                }
-            )
-        }
-
         if (voidingStartMs != null) {
             chart.xAxis.addLimitLine(
                 LimitLine(toX(voidingStartMs), "Inicio").apply {
@@ -151,17 +139,6 @@ object ChartUtils {
                 }
             )
         }
-        if (tQmaxSeconds != null) {
-            val x = if (voidingStartMs != null) toX(voidingStartMs) + tQmaxSeconds else tQmaxSeconds
-            chart.xAxis.addLimitLine(
-                LimitLine(x).apply {
-                    lineColor = ContextCompat.getColor(chart.context, R.color.color_error)
-                    lineWidth = 1.5f
-                    enableDashedLine(10f, 8f, 0f)
-                }
-            )
-        }
-
         chart.invalidate()
     }
 

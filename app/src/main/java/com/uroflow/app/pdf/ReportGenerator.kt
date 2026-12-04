@@ -244,7 +244,7 @@ object ReportGenerator {
         // 3. Resultados numéricos: grilla de 2 columnas (usa mejor el ancho completo).
         val resultRows = listOf(
             "Flujo máximo (Qmax)" to Formatters.formatMlSRounded(study.qmax),
-            "Flujo medio (Qavg)" to Formatters.formatMlS(study.qavg),
+            "Flujo medio (Qavg)" to Formatters.formatMlSRounded(study.qavg),
             "Volumen evacuado" to Formatters.formatMlRounded10(study.volumenTotal),
             "Tiempo de flujo" to Formatters.formatSeconds(study.tFlujo),
             "Tiempo de vaciado" to Formatters.formatSeconds(study.tvoid),
@@ -341,28 +341,7 @@ object ReportGenerator {
     ) {
         canvas.drawRoundRect(rect, CORNER_RADIUS, CORNER_RADIUS, borderPaint)
         val padding = 12f
-        canvas.drawText("Evaluación del registro", rect.left + padding, rect.top + 18f, sectionPaint)
-
-        val (chipColor, chipText) = when (study.clasificacion) {
-            Clasificacion.NORMAL -> colorAccent to "Dentro del rango de referencia"
-            Clasificacion.BAJO -> colorWarning to "Por debajo del rango de referencia"
-            Clasificacion.NO_EVALUABLE -> colorTextMuted to "No evaluable"
-        }
-        val chipTextPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = chipColor
-            textSize = 11f
-            isFakeBoldText = true
-        }
-        val chipTop = rect.top + 24f + 8f
-        val chipRect = RectF(
-            rect.left + padding,
-            chipTop,
-            rect.left + padding + chipTextPaint.measureText(chipText) + 24f,
-            chipTop + 20f
-        )
-        val chipBgPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = chipColor; alpha = 30 }
-        canvas.drawRoundRect(chipRect, 10f, 10f, chipBgPaint)
-        canvas.drawText(chipText, chipRect.left + 12f, chipRect.top + 14f, chipTextPaint)
+        canvas.drawText("Registro (notación ICS)", rect.left + padding, rect.top + 18f, sectionPaint)
 
         val voidPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = colorTextPrimary
@@ -370,23 +349,21 @@ object ReportGenerator {
             isFakeBoldText = true
             typeface = android.graphics.Typeface.MONOSPACE
         }
-        val voidTop = chipRect.bottom + 16f
+        val voidTop = rect.top + 40f
         canvas.drawText(Formatters.formatVoidLine(study.qmax, study.volumenTotal), rect.left + padding, voidTop, voidPaint)
 
-        val noteTop = voidTop + 16f
-        canvas.drawText(
-            "Qmax mínimo esperado ($sexoTexto, $edad años): ${IcsReference.getQmaxReference(sexo)} ml/s",
-            rect.left + padding,
-            noteTop,
-            bodyPaint
-        )
+        // Sin valores de referencia ni nomograma. Solo se avisa si el volumen no alcanza
+        // los 150 ml que la ICS considera mínimos para interpretar el estudio (RF-09).
+        val nota = if (study.clasificacion == Clasificacion.NO_EVALUABLE) {
+            "Volumen evacuado menor que 150 ml: registro no evaluable. "
+        } else {
+            ""
+        } + "Qmax / volumen evacuado / volumen residual postmicción (no medido)."
         drawWrappedText(
             canvas = canvas,
-            text = "Comparación simplificada: umbral único de Qmax por sexo. No es un nomograma " +
-                "ajustado por edad y volumen evacuado. Volumen residual postmicción no medido (sin " +
-                "ecografía post-miccional).",
+            text = nota,
             x = rect.left + padding,
-            startY = noteTop + 14f,
+            startY = voidTop + 18f,
             maxWidth = rect.width() - 2 * padding,
             paint = mutedPaint
         )
@@ -640,18 +617,12 @@ object ReportGenerator {
         if (spec.qmaxMarker != null) {
             val (tS, value) = spec.qmaxMarker
             val y = toY(value)
-            canvas.drawLine(plotLeft, y, plotRight, y, markerPaint)
             canvas.drawCircle(toX(tS), y, 2f, Paint(markerLabelPaint).apply { style = Paint.Style.FILL })
         }
         spec.voidingStartS?.let { canvas.drawLine(toX(it), plotTop, toX(it), plotBottom, markerPaint) }
         spec.voidingEndS?.let { canvas.drawLine(toX(it), plotTop, toX(it), plotBottom, markerPaint) }
 
         canvas.restore()
-
-        if (spec.qmaxMarker != null) {
-            val label = "Qmax ${spec.qmaxMarker.second.roundToInt()} ml/s"
-            canvas.drawText(label, plotLeft + 2f, toY(spec.qmaxMarker.second) - 3f, markerLabelPaint)
-        }
 
         // Ejes (fuera del clip, para que la línea de abajo/izquierda no tape la grilla).
         canvas.drawLine(plotLeft, plotTop, plotLeft, plotBottom, axisLinePaint)
@@ -784,5 +755,5 @@ object ReportGenerator {
 
     private const val RESULTS_TITLE_HEIGHT = 24f
     private const val RESULTS_ROW_HEIGHT = 19f
-    private const val EVAL_BOX_HEIGHT = 136f
+    private const val EVAL_BOX_HEIGHT = 84f
 }
