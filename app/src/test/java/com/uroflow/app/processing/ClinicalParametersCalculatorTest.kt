@@ -29,22 +29,36 @@ class ClinicalParametersCalculatorTest {
         assertEquals(8.9f, result.tFlujo, DELTA)
         assertEquals(8.8f, result.tvoid, DELTA)
         assertEquals(7.5f, result.tqmax, DELTA)
-        assertEquals(Clasificacion.NORMAL, result.clasificacion) // 19.5 >= 12 (umbral masculino)
+        // 108 ml < 150 ml (mínimo ICS para que el estudio sea interpretable): NO_EVALUABLE,
+        // aunque el Qmax (19.5) hubiera dado NORMAL. Esta prueba real quedaría hoy marcada
+        // así, no por el Qmax sino por el volumen.
+        assertEquals(Clasificacion.NO_EVALUABLE, result.clasificacion)
     }
 
     @Test
     fun `fromFirmwareSummary clasifica BAJO si el qmax no llega al umbral`() {
         val masculino = ClinicalParametersCalculator.fromFirmwareSummary(
-            volumenMl = 100f, qmax = 10f, qavg = 8f, tFlujoS = 5f, tMiccionS = 5f, tAQmaxS = 2f,
+            volumenMl = 200f, qmax = 10f, qavg = 8f, tFlujoS = 5f, tMiccionS = 5f, tAQmaxS = 2f,
             sexo = Sexo.MASCULINO
         )
         assertEquals(Clasificacion.BAJO, masculino.clasificacion) // 10 < 12
 
         val femenino = ClinicalParametersCalculator.fromFirmwareSummary(
-            volumenMl = 100f, qmax = 13f, qavg = 8f, tFlujoS = 5f, tMiccionS = 5f, tAQmaxS = 2f,
+            volumenMl = 200f, qmax = 13f, qavg = 8f, tFlujoS = 5f, tMiccionS = 5f, tAQmaxS = 2f,
             sexo = Sexo.FEMENINO
         )
         assertEquals(Clasificacion.BAJO, femenino.clasificacion) // 13 < 15
+    }
+
+    @Test
+    fun `fromFirmwareSummary clasifica NO_EVALUABLE si el volumen no llega al minimo de la ICS`() {
+        // Qmax de sobra (30 >= 12), pero volumen por debajo de los 150 ml mínimos: no es
+        // interpretable según la ICS, sin importar qué tan bueno sea el Qmax.
+        val result = ClinicalParametersCalculator.fromFirmwareSummary(
+            volumenMl = 149f, qmax = 30f, qavg = 20f, tFlujoS = 5f, tMiccionS = 5f, tAQmaxS = 2f,
+            sexo = Sexo.MASCULINO
+        )
+        assertEquals(Clasificacion.NO_EVALUABLE, result.clasificacion)
     }
 
     // ---------- Camino de respaldo: sin RESUMEN, se recalcula sobre las muestras D ----------
@@ -61,13 +75,16 @@ class ClinicalParametersCalculatorTest {
      *  - t=0.8-3.2s: meseta de exactamente 20.0 ml/s durante 25 muestras (2.5 s) — sobra para
      *    que una ventana completa de 20 muestras (2 s, N_QMAX del firmware) quede totalmente
      *    adentro y el promedio móvil dé exactamente 20.0, así Qmax es exacto y no aproximado.
-     *  - t=3.3-3.6s: baja (15, 10, 5, 1.5 ml/s). La última muestra con flujo>1 es t=3.6s: ahí
-     *    queda el fin.
-     *  - t=3.7s: ya por debajo del umbral.
+     *  - t=3.3-3.6s: baja (15, 10, 5, 1.5 ml/s), con saltos de peso bien por encima de 1 g en
+     *    cada paso. La última muestra con flujo>1 es t=3.6s: ahí queda el fin, porque el peso
+     *    no vuelve a subir más de 1 g en los 5 s siguientes (ver [END_PLATEAU_MASS_G] /
+     *    [END_PAUSE_MS] en `ClinicalParametersCalculator`).
+     *  - t=3.7s en adelante (55 muestras): cola plana, sin flujo ni peso nuevo — representa
+     *    los 5 s que el firmware real sigue grabando después del vaciado antes de mandar FIN.
      *
      * Con eso: inicio=0.3s, fin=3.6s → Tmicción=3.3s. Volumen = peso de la última muestra
-     * (188 g). Qmax = 20.0 (la meseta). Qavg = volumen / tiempoDeFlujo (ICS), NO el promedio
-     * de las muestras positivas.
+     * (igual al de t=3.6s, porque la cola plana no agrega peso). Qmax = 20.0 (la meseta).
+     * Qavg = volumen / tiempoDeFlujo (ICS), NO el promedio de las muestras positivas.
      */
     private fun buildSyntheticSamples(): List<FlowSample> {
         val points = mutableListOf<Pair<Float, Float>>() // flujo to peso
@@ -93,12 +110,18 @@ class ClinicalParametersCalculatorTest {
             points += 20.0f to peso
         }
 
-        // Baja.
-        points += 15.0f to (peso + 4f)
-        points += 10.0f to (peso + 7f)
-        points += 5.0f to (peso + 9f)
-        points += 1.5f to (peso + 10f) // última muestra con flujo > 1 ml/s -> acá es el fin
-        points += 0.5f to (peso + 10f) // ya sin flujo
+        // Baja, con saltos de peso bien por encima de 1 g (para que el fin quede marcado
+        // claramente en la última muestra con flujo real, no antes).
+        points += 15.0f to (peso + 6f)
+        points += 10.0f to (peso + 12f)
+        points += 5.0f to (peso + 16f)
+        points += 1.5f to (peso + 18f) // última muestra con flujo > 1 ml/s -> acá es el fin
+
+        // Cola plana de >5 s sin más peso: así como queda siempre una medición real (el
+        // firmware sigue grabando 5 s más antes de mandar FIN), para que el fin se calcule
+        // mirando si el peso deja de subir, no si el firmware ya cortó la grabación.
+        val pesoFinal = peso + 18f
+        repeat(55) { points += 0.3f to pesoFinal }
 
         return points.mapIndexed { index, (flujo, pesoGramos) ->
             FlowSample(

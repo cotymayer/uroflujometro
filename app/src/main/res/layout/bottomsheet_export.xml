@@ -30,6 +30,19 @@
         app:drawableStartCompat="@drawable/ic_download" />
 
     <TextView
+        android:id="@+id/optionSaveImage"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:drawablePadding="@dimen/padding_md"
+        android:gravity="center_vertical"
+        android:padding="@dimen/padding_md"
+        android:text="@string/export_save_image"
+        android:textColor="@color/color_text_primary"
+        android:textSize="15sp"
+        app:drawableStartCompat="@drawable/ic_download" />
+
+    <TextView
         android:id="@+id/optionSendEmail"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -41,5 +54,18 @@
         android:textColor="@color/color_text_primary"
         android:textSize="15sp"
         app:drawableStartCompat="@drawable/ic_email" />
+
+    <TextView
+        android:id="@+id/optionExportCsv"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?attr/selectableItemBackground"
+        android:drawablePadding="@dimen/padding_md"
+        android:gravity="center_vertical"
+        android:padding="@dimen/padding_md"
+        android:text="@string/export_csv"
+        android:textColor="@color/color_text_primary"
+        android:textSize="15sp"
+        app:drawableStartCompat="@drawable/ic_download" />
 
 </LinearLayout>

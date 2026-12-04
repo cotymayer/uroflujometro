@@ -70,7 +70,7 @@ class HistoryViewModel(
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T {
                     val db = AppDatabase.getInstance(application)
-                    val repository = StudyRepository(db.studyDao(), db.flowSampleDao(), db)
+                    val repository = StudyRepository(db.studyDao(), db.flowSampleDao(), db, db.rawMassSampleDao())
                     val userId = SessionManager(application).getSessionUserId()
                     return HistoryViewModel(application, repository, userId) as T
                 }

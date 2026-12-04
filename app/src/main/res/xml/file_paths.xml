@@ -2,5 +2,11 @@
 <paths xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- getExternalFilesDir(DIRECTORY_DOWNLOADS) en Android < 10 (ver ReportGenerator.savePdf) -->
     <external-files-path name="downloads" path="Download/" />
+    <!-- Carpeta PÚBLICA de Fotos en Android < 10 (Environment.getExternalStoragePublicDirectory),
+         para que "Guardar imagen en la galería" la guarde ahí (visible en la Galería real, no
+         en una carpeta privada de la app) — ver ReportGenerator.saveImage. Nota: es
+         <external-path>, no <external-files-path>, porque esa ruta no cuelga de
+         getExternalFilesDir() sino de la raíz del almacenamiento externo. -->
+    <external-path name="public_pictures" path="Pictures/" />
     <cache-path name="cache" path="." />
 </paths>

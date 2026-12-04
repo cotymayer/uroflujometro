@@ -3,6 +3,7 @@ package com.uroflow.app.processing
 import com.uroflow.app.data.model.Clasificacion
 import com.uroflow.app.data.model.FlowSample
 import com.uroflow.app.data.model.Sexo
+import com.uroflow.app.utils.IcsReference
 
 data class ClinicalParameters(
     val qmax: Float,
@@ -31,6 +32,12 @@ object ClinicalParametersCalculator {
     /** K_INICIO del firmware: muestras seguidas por encima del umbral para confirmar el inicio. */
     private const val START_STREAK_COUNT = 3
 
+    /** El fin de flujo se decide mirando si la MASA deja de subir, no si Q vuelve a cruzar el
+     * umbral — un montaje inestable puede oscilar en serrucho con picos separados por menos
+     * de [END_PAUSE_MS], y mirar solo Q nunca llega a confirmar el fin mientras dure ese ruido. */
+    private const val END_PAUSE_MS = 5000L
+    private const val END_PLATEAU_MASS_G = 1.0f
+
     /**
      * Arma los parámetros clínicos directo desde el mensaje RESUMEN del firmware (fin de
      * micción detectado automáticamente por umbral de Q). Es la vía preferida: el ESP32 ya
@@ -48,8 +55,7 @@ object ClinicalParametersCalculator {
         sexo: Sexo
     ): ClinicalParameters {
         val qr = if (qmax != 0f) qavg / qmax else 0f
-        val umbral = if (sexo == Sexo.FEMENINO) 15f else 12f
-        val clasificacion = if (qmax >= umbral) Clasificacion.NORMAL else Clasificacion.BAJO
+        val clasificacion = IcsReference.clasificar(qmax, volumenMl, sexo)
 
         return ClinicalParameters(
             qmax = qmax,
@@ -92,20 +98,19 @@ object ClinicalParametersCalculator {
         val (qmax, qmaxTimestamp) = movingAverageMax(ordered, QMAX_WINDOW_SIZE)
 
         val startIndex = findStartIndex(ordered)
-        val endIndex = findEndIndex(ordered)
+        val endIndex = findEndIndex(ordered, startIndex)
 
         val startTimestamp = ordered[startIndex].timestamp
         val endTimestamp = ordered[endIndex].timestamp
 
         val tMiccion = (endTimestamp - startTimestamp).coerceAtLeast(0L) / 1000f
         val tAQmax = (qmaxTimestamp - startTimestamp).coerceAtLeast(0L) / 1000f
-        val tFlujo = sumFlowTime(ordered)
+        val tFlujo = sumFlowTime(ordered, startIndex, endIndex)
 
         val qavg = if (tFlujo > 0f) volumenTotal / tFlujo else 0f
         val qr = if (qmax != 0f) qavg / qmax else 0f
 
-        val umbral = if (sexo == Sexo.FEMENINO) 15f else 12f
-        val clasificacion = if (qmax >= umbral) Clasificacion.NORMAL else Clasificacion.BAJO
+        val clasificacion = IcsReference.clasificar(qmax, volumenTotal, sexo)
 
         return ClinicalParameters(
             qmax = qmax,
@@ -171,16 +176,34 @@ object ClinicalParametersCalculator {
         return 0
     }
 
-    /** Última muestra de toda la medición con flujo por encima del umbral. */
-    private fun findEndIndex(samples: List<FlowSample>): Int {
-        val lastAboveThreshold = samples.indexOfLast { it.flujoMlS > FLOW_THRESHOLD_ML_S }
-        return if (lastAboveThreshold >= 0) lastAboveThreshold else samples.lastIndex
+    /**
+     * Primer punto a partir del cual el peso no vuelve a subir más de [END_PLATEAU_MASS_G]
+     * durante los [END_PAUSE_MS] siguientes.
+     */
+    private fun findEndIndex(samples: List<FlowSample>, startIndex: Int): Int {
+        for (i in startIndex until samples.size) {
+            var sigueSubiendo = false
+            for (j in i + 1 until samples.size) {
+                if (samples[j].timestamp - samples[i].timestamp > END_PAUSE_MS) break
+                if (samples[j].pesoGramos - samples[i].pesoGramos > END_PLATEAU_MASS_G) {
+                    sigueSubiendo = true
+                    break
+                }
+            }
+            if (!sigueSubiendo) return i
+        }
+        return samples.lastIndex
     }
 
-    /** Suma de los intervalos entre muestras consecutivas cuyo flujo supera el umbral. */
-    private fun sumFlowTime(samples: List<FlowSample>): Float {
+    /**
+     * Suma de los intervalos entre muestras consecutivas cuyo flujo supera el umbral,
+     * acotada a [startIndex]..[endIndex].
+     */
+    private fun sumFlowTime(samples: List<FlowSample>, startIndex: Int, endIndex: Int): Float {
         var total = 0f
-        for (i in 1 until samples.size) {
+        // El intervalo QUE TERMINA en startIndex sí cuenta (el flujo ya está arriba del
+        // umbral ahí); no hay i-1 si startIndex es 0.
+        for (i in maxOf(startIndex, 1)..endIndex) {
             if (samples[i].flujoMlS > FLOW_THRESHOLD_ML_S) {
                 val dt = (samples[i].timestamp - samples[i - 1].timestamp) / 1000f
                 if (dt > 0f) total += dt

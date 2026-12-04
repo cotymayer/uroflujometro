@@ -46,6 +46,12 @@ data class WeightSample(
     val flujoMlS: Float
 )
 
+/** Masa neta tareada de UNA lectura del HX711, sin promediar ni derivar (mensaje "M,..."). */
+data class RawMassReading(
+    val elapsedMs: Long,
+    val masaG: Float
+)
+
 /**
  * Maneja la conexión BLE con el uroflujómetro (protocolo UART estilo Nordic, texto plano).
  * Es un singleton de proceso: la conexión se establece en BleConnectionFragment pero se
@@ -69,6 +75,10 @@ class BleManager private constructor(context: Context) : BleDataSource {
      */
     private val _samples = MutableSharedFlow<WeightSample>(extraBufferCapacity = 512)
     override val samples: SharedFlow<WeightSample> = _samples.asSharedFlow()
+
+    /** Muestras "M,<ms>,<masa_g>" (firmware nuevo). Mismo motivo de buffer que [_samples]. */
+    private val _rawMassReadings = MutableSharedFlow<RawMassReading>(extraBufferCapacity = 512)
+    override val rawMassReadings: SharedFlow<RawMassReading> = _rawMassReadings.asSharedFlow()
 
     private val _batteryVoltage = MutableStateFlow<Float?>(null)
     val batteryVoltage: StateFlow<Float?> = _batteryVoltage.asStateFlow()
@@ -231,6 +241,8 @@ class BleManager private constructor(context: Context) : BleDataSource {
         when (val message = BleDataParser.parse(value)) {
             is BleMessage.Sample ->
                 _samples.tryEmit(WeightSample(message.elapsedMs, message.gramos, message.flujoMlS))
+            is BleMessage.MassSample ->
+                _rawMassReadings.tryEmit(RawMassReading(message.elapsedMs, message.masaG))
             is BleMessage.Battery -> _batteryVoltage.value = message.volts
             BleMessage.BatteryLow -> _batteryLow.value = true
             BleMessage.BatteryOk -> _batteryLow.value = false

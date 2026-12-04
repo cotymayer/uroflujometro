@@ -1,5 +1,7 @@
 package com.uroflow.app.ui.history
 
+import android.Manifest
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -8,6 +10,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupMenu
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -16,13 +19,16 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.navigation.fragment.findNavController
 import com.uroflow.app.R
+import com.uroflow.app.data.model.FlowSample
 import com.uroflow.app.data.model.Sexo
 import com.uroflow.app.data.model.Study
+import com.uroflow.app.data.model.User
 import com.uroflow.app.databinding.FragmentStudyDetailBinding
 import com.uroflow.app.pdf.PdfExportHelper
 import com.uroflow.app.utils.ChartUtils
 import com.uroflow.app.utils.ChipUtils
 import com.uroflow.app.utils.Formatters
+import com.uroflow.app.utils.GalleryPermission
 import com.uroflow.app.utils.IcsReference
 import com.uroflow.app.viewmodel.AuthViewModel
 import com.uroflow.app.viewmodel.HistoryViewModel
@@ -43,6 +49,17 @@ class StudyDetailFragment : Fragment() {
 
     private var hasSelectedStudy = false
 
+    /** Ver el comentario equivalente en ResultsFragment: el launcher se registra acá, no en un método. */
+    private val requestGalleryPermission = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { granted ->
+        if (granted) {
+            exportImage { Toast.makeText(requireContext(), R.string.export_image_saved, Toast.LENGTH_SHORT).show() }
+        } else {
+            Toast.makeText(requireContext(), R.string.export_image_permission_denied, Toast.LENGTH_SHORT).show()
+        }
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
@@ -60,8 +77,14 @@ class StudyDetailFragment : Fragment() {
         binding.buttonDownloadPdf.setOnClickListener {
             exportPdf { Toast.makeText(requireContext(), R.string.export_pdf_saved, Toast.LENGTH_SHORT).show() }
         }
+        binding.buttonSaveImage.setOnClickListener {
+            saveImageWithPermissionCheck()
+        }
         binding.buttonSendEmail.setOnClickListener {
             exportPdf { uri -> shareViaEmail(uri) }
+        }
+        binding.buttonExportCsv.setOnClickListener {
+            exportCsv { Toast.makeText(requireContext(), R.string.export_csv_saved, Toast.LENGTH_SHORT).show() }
         }
 
         selectStudyFromArgs()
@@ -93,8 +116,14 @@ class StudyDetailFragment : Fragment() {
                 }
                 launch {
                     historyViewModel.selectedStudySamples.collect { samples ->
-                        val tQmax = historyViewModel.selectedStudy.value?.tqmax
-                        ChartUtils.renderFlowChart(binding.chartFlowDetail, samples, tQmax)
+                        val study = historyViewModel.selectedStudy.value
+                        ChartUtils.renderFlowChart(
+                            chart = binding.chartFlowDetail,
+                            samples = samples,
+                            qmax = study?.qmax,
+                            tQmaxSeconds = study?.tqmax
+                        )
+                        ChartUtils.renderVolumeChart(binding.chartVolumeDetail, samples)
                     }
                 }
             }
@@ -113,7 +142,7 @@ class StudyDetailFragment : Fragment() {
         }
 
         binding.statQmax.textResultLabel.text = getString(R.string.label_qmax)
-        binding.statQmax.textResultValue.text = Formatters.formatMlS(study.qmax)
+        binding.statQmax.textResultValue.text = Formatters.formatMlSRounded(study.qmax)
         ChipUtils.styleClasificacionChip(binding.statQmax.chipResultStatus, study.clasificacion)
 
         binding.statQavg.textResultLabel.text = getString(R.string.label_qavg)
@@ -129,7 +158,7 @@ class StudyDetailFragment : Fragment() {
         ChipUtils.styleClasificacionChip(binding.statTqmax.chipResultStatus, study.clasificacion)
 
         binding.statVolumeTotal.textResultLabel.text = getString(R.string.label_volume_total)
-        binding.statVolumeTotal.textResultValue.text = Formatters.formatMl(study.volumenTotal)
+        binding.statVolumeTotal.textResultValue.text = Formatters.formatMlRounded10(study.volumenTotal)
         ChipUtils.styleClasificacionChip(binding.statVolumeTotal.chipResultStatus, study.clasificacion)
 
         binding.statQr.textResultLabel.text = getString(R.string.label_qr)
@@ -151,12 +180,15 @@ class StudyDetailFragment : Fragment() {
                 IcsReference.getQmaxReference(user.sexo)
             )
         }
+        binding.textVoidLineDetail.text = Formatters.formatVoidLine(study.qmax, study.volumenTotal)
 
         ChartUtils.renderFlowChart(
-            binding.chartFlowDetail,
-            historyViewModel.selectedStudySamples.value,
-            study.tqmax
+            chart = binding.chartFlowDetail,
+            samples = historyViewModel.selectedStudySamples.value,
+            qmax = study.qmax,
+            tQmaxSeconds = study.tqmax
         )
+        ChartUtils.renderVolumeChart(binding.chartVolumeDetail, historyViewModel.selectedStudySamples.value)
     }
 
     private fun showMenu(anchor: View) {
@@ -183,16 +215,58 @@ class StudyDetailFragment : Fragment() {
     }
 
     private fun exportPdf(onSuccess: (Uri) -> Unit) {
+        exportReport(generator = PdfExportHelper::generate, onSuccess = onSuccess)
+    }
+
+    /** Igual que [exportPdf], pero guarda una imagen PNG en la galería en vez de un PDF. */
+    private fun exportImage(onSuccess: (Uri) -> Unit) {
+        exportReport(generator = PdfExportHelper::generateImage, onSuccess = onSuccess)
+    }
+
+    /** En Android 10+ no hace falta nada; en 9 o anterior, pide WRITE_EXTERNAL_STORAGE primero. */
+    private fun saveImageWithPermissionCheck() {
+        if (GalleryPermission.isGranted(requireContext())) {
+            exportImage { Toast.makeText(requireContext(), R.string.export_image_saved, Toast.LENGTH_SHORT).show() }
+        } else {
+            requestGalleryPermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        }
+    }
+
+    private fun exportReport(
+        generator: suspend (Context, User, Study, List<FlowSample>, Long?, Long?) -> Uri?,
+        onSuccess: (Uri) -> Unit
+    ) {
         val study = historyViewModel.selectedStudy.value
         val user = authViewModel.currentUser.value
         if (study == null || user == null) {
             Toast.makeText(requireContext(), R.string.export_error, Toast.LENGTH_SHORT).show()
             return
         }
-        val bitmap = binding.chartFlowDetail.chartBitmap
+        // Un estudio del historial no tiene guardado el instante de INICIO/FIN de micción
+        // (solo se conoce en vivo, ver MeasurementViewModel): el gráfico se dibuja igual, sin
+        // esas líneas de referencia, como ya pasaba con el gráfico interactivo de esta pantalla.
+        val samples = historyViewModel.selectedStudySamples.value
 
         viewLifecycleOwner.lifecycleScope.launch {
-            val uri = PdfExportHelper.generate(requireContext(), user, study, bitmap)
+            val uri = generator(requireContext(), user, study, samples, null, null)
+            if (uri != null) {
+                onSuccess(uri)
+            } else {
+                Toast.makeText(requireContext(), R.string.export_error, Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    private fun exportCsv(onSuccess: (Uri) -> Unit) {
+        val study = historyViewModel.selectedStudy.value
+        val user = authViewModel.currentUser.value
+        if (study == null || user == null) {
+            Toast.makeText(requireContext(), R.string.export_error, Toast.LENGTH_SHORT).show()
+            return
+        }
+        val samples = historyViewModel.selectedStudySamples.value
+        viewLifecycleOwner.lifecycleScope.launch {
+            val uri = PdfExportHelper.generateCsv(requireContext(), user, study, samples)
             if (uri != null) {
                 onSuccess(uri)
             } else {

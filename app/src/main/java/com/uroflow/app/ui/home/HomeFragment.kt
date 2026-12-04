@@ -18,12 +18,12 @@ import com.uroflow.app.MainActivity
 import com.uroflow.app.R
 import com.uroflow.app.ble.BleManager
 import com.uroflow.app.ble.BleState
-import com.uroflow.app.data.model.Clasificacion
 import com.uroflow.app.data.model.Study
 import com.uroflow.app.databinding.FragmentHomeBinding
 import com.uroflow.app.utils.ChipUtils
 import com.uroflow.app.utils.Formatters
 import com.uroflow.app.viewmodel.AuthViewModel
+import kotlin.math.roundToInt
 import com.uroflow.app.viewmodel.HistoryViewModel
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -201,15 +201,11 @@ class HomeFragment : Fragment() {
         binding.textLastStudyDate.text = Formatters.formatDateShort(study.fechaHora)
         binding.textLastStudyVolume.text = getString(
             R.string.label_volume_value,
-            Formatters.formatMl(study.volumenTotal)
+            Formatters.formatMlRounded10(study.volumenTotal)
         )
 
-        val qmaxText = getString(R.string.label_qmax_value, "%.1f".format(study.qmax))
-        val colorRes = if (study.clasificacion == Clasificacion.NORMAL) {
-            R.color.color_accent
-        } else {
-            R.color.color_warning
-        }
+        val qmaxText = getString(R.string.label_qmax_value, study.qmax.roundToInt().toString())
+        val colorRes = ChipUtils.colorResFor(study.clasificacion)
         ChipUtils.styleChip(binding.chipLastStudyClasificacion, qmaxText, colorRes)
     }
 

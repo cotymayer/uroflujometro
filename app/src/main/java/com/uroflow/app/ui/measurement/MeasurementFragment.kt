@@ -22,6 +22,7 @@ import com.uroflow.app.databinding.FragmentMeasurementBinding
 import com.uroflow.app.repository.StudyRepository
 import com.uroflow.app.utils.ChartUtils
 import com.uroflow.app.utils.Formatters
+import com.uroflow.app.utils.IcsReference
 import com.uroflow.app.viewmodel.AuthViewModel
 import com.uroflow.app.viewmodel.MeasurementState
 import com.uroflow.app.viewmodel.MeasurementViewModel
@@ -37,7 +38,7 @@ class MeasurementFragment : Fragment() {
     private val measurementViewModel: MeasurementViewModel by activityViewModels {
         val db = AppDatabase.getInstance(requireActivity().application)
         MeasurementViewModel.provideFactory(
-            StudyRepository(db.studyDao(), db.flowSampleDao(), db),
+            StudyRepository(db.studyDao(), db.flowSampleDao(), db, db.rawMassSampleDao()),
             BleManager.getInstance(requireContext())
         )
     }
@@ -176,9 +177,12 @@ class MeasurementFragment : Fragment() {
     }
 
     private fun redrawChart(samples: List<FlowSample>) {
+        val results = measurementViewModel.results.value
         ChartUtils.renderFlowChart(
             chart = binding.chartFlow,
             samples = samples,
+            qmax = results?.qmax,
+            tQmaxSeconds = results?.tqmax,
             voidingStartMs = measurementViewModel.voidingStartMs.value,
             voidingEndMs = measurementViewModel.voidingEndMs.value
         )
@@ -212,7 +216,7 @@ class MeasurementFragment : Fragment() {
 
     private fun handleFinished() {
         val volume = measurementViewModel.results.value?.volumenTotal ?: 0f
-        if (volume < MIN_VOLUME_ML) {
+        if (volume < IcsReference.MIN_VOLUME_ML) {
             showInsufficientVolumeDialog(volume)
         } else {
             navigateToResults()
@@ -283,7 +287,6 @@ class MeasurementFragment : Fragment() {
     }
 
     companion object {
-        private const val MIN_VOLUME_ML = 150f
         private const val CHART_REDRAW_INTERVAL_MS = 200L // ~5 Hz
     }
 }

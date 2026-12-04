@@ -3,9 +3,11 @@ package com.uroflow.app.viewmodel
 import com.uroflow.app.ble.BleDataParser
 import com.uroflow.app.ble.BleDataSource
 import com.uroflow.app.ble.BleMessage
+import com.uroflow.app.ble.RawMassReading
 import com.uroflow.app.ble.WeightSample
 import com.uroflow.app.data.local.AppDatabase
 import com.uroflow.app.data.local.dao.FlowSampleDao
+import com.uroflow.app.data.local.dao.RawMassSampleDao
 import com.uroflow.app.data.local.dao.StudyDao
 import com.uroflow.app.data.local.dao.UserDao
 import com.uroflow.app.data.local.entity.FlowSampleEntity
@@ -96,7 +98,9 @@ class MeasurementViewModelTest {
         assertEquals(8.9f, results.tFlujo, DELTA)
         assertEquals(8.8f, results.tvoid, DELTA)
         assertEquals(7.5f, results.tqmax, DELTA)
-        assertEquals(Clasificacion.NORMAL, results.clasificacion)
+        // 108 ml < 150 ml (mínimo ICS interpretable): NO_EVALUABLE, aunque el Qmax (19.5) de
+        // esta prueba real hubiera dado NORMAL.
+        assertEquals(Clasificacion.NO_EVALUABLE, results.clasificacion)
     }
 
     @Test
@@ -200,11 +204,14 @@ class MeasurementViewModelTest {
             peso += 6f
             points += 20.0f to peso
         }
-        points += 15.0f to (peso + 4f)
-        points += 10.0f to (peso + 7f)
-        points += 5.0f to (peso + 9f)
-        points += 1.5f to (peso + 10f)
-        points += 0.5f to (peso + 10f)
+        points += 15.0f to (peso + 6f)
+        points += 10.0f to (peso + 12f)
+        points += 5.0f to (peso + 16f)
+        points += 1.5f to (peso + 18f)
+        // Cola plana de >5 s sin más peso (ver el mismo ajuste en ClinicalParametersCalculatorTest):
+        // el fin se calcula mirando si el peso deja de subir, hace falta esta cola para que
+        // el dato sintético se parezca a una medición real.
+        repeat(55) { points += 0.3f to (peso + 18f) }
 
         return points.mapIndexed { index, (flujo, gramos) -> Triple(index * 100L, gramos, flujo) }
     }
@@ -235,8 +242,10 @@ class MeasurementViewModelTest {
 
     private class FakeBleDataSource : BleDataSource {
         val sampleFlow = MutableSharedFlow<WeightSample>(extraBufferCapacity = 512)
+        val rawMassFlow = MutableSharedFlow<RawMassReading>(extraBufferCapacity = 512)
         val messageFlow = MutableSharedFlow<BleMessage>(extraBufferCapacity = 16)
         override val samples: SharedFlow<WeightSample> = sampleFlow
+        override val rawMassReadings: SharedFlow<RawMassReading> = rawMassFlow
         override val messages: SharedFlow<BleMessage> = messageFlow
         var startCount = 0
         var stopCount = 0
@@ -268,6 +277,7 @@ class MeasurementViewModelTest {
         override fun userDao(): UserDao = error("no usado en este test")
         override fun studyDao(): StudyDao = error("no usado en este test")
         override fun flowSampleDao(): FlowSampleDao = error("no usado en este test")
+        override fun rawMassSampleDao(): RawMassSampleDao = error("no usado en este test")
         override fun createInvalidationTracker(): InvalidationTracker = error("no usado en este test")
         override fun clearAllTables() = error("no usado en este test")
     }

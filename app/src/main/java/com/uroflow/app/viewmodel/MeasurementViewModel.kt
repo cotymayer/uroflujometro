@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import com.uroflow.app.ble.BleDataSource
 import com.uroflow.app.ble.BleMessage
 import com.uroflow.app.data.model.FlowSample
+import com.uroflow.app.data.model.RawMassSample
 import com.uroflow.app.data.model.Sexo
 import com.uroflow.app.data.model.Study
 import com.uroflow.app.processing.ClinicalParameters
@@ -74,11 +75,21 @@ class MeasurementViewModel(
 
     private var currentSexo: Sexo? = null
     private var samplesJob: Job? = null
+    private var rawSamplesJob: Job? = null
     private var messagesJob: Job? = null
 
     // Ventana móvil de QMAX_WINDOW_SIZE muestras para el Qmax en vivo (ver updateLiveQmax).
     private val movingWindow = ArrayDeque<Float>()
     private var movingSum = 0f
+
+    /**
+     * Masas crudas acumuladas ("M,<ms>,<masa_g>") durante la medición en curso, solo para
+     * persistirlas con el estudio ([saveStudy]) por trazabilidad (sección 8.1.1): no se usan
+     * para calcular ningún parámetro ni para la curva en vivo, que siempre vienen de las "D"
+     * ya procesadas por el firmware (ver [addSample]). Con un firmware viejo que nunca manda
+     * "M,..." queda vacío y no se guarda nada en `raw_mass_samples`.
+     */
+    private val rawMassBuffer = mutableListOf<RawMassSample>()
 
     fun startTare() {
         _measurementState.value = MeasurementState.TARING
@@ -109,6 +120,7 @@ class MeasurementViewModel(
         _voidingEndMs.value = null
         movingWindow.clear()
         movingSum = 0f
+        rawMassBuffer.clear()
         _measurementState.value = MeasurementState.MEASURING
 
         samplesJob?.cancel()
@@ -116,6 +128,20 @@ class MeasurementViewModel(
             bleDataSource.samples.collect { sample ->
                 if (_measurementState.value != MeasurementState.MEASURING) return@collect
                 addSample(sample.gramos, sample.flujoMlS, sample.elapsedMs)
+            }
+        }
+        rawSamplesJob?.cancel()
+        rawSamplesJob = viewModelScope.launch {
+            bleDataSource.rawMassReadings.collect { reading ->
+                if (_measurementState.value != MeasurementState.MEASURING) return@collect
+                // Solo se acumulan para guardarlas con el estudio (trazabilidad); no alimentan
+                // ni la curva en vivo ni el cálculo de parámetros (ver [rawMassBuffer]).
+                rawMassBuffer += RawMassSample(
+                    id = 0,
+                    studyId = 0,
+                    timestamp = reading.elapsedMs,
+                    masaG = reading.masaG
+                )
             }
         }
         messagesJob?.cancel()
@@ -172,7 +198,7 @@ class MeasurementViewModel(
         }
     }
 
-    /** Fin de micción detectado por el propio firmware: usa sus parámetros tal cual, sin recalcular. */
+    /** Fin de micción detectado por el propio firmware: se usan los seis valores del RESUMEN tal cual. */
     private fun applyFirmwareSummary(summary: BleMessage.Summary) {
         val sexo = currentSexo ?: return
         _results.value = ClinicalParametersCalculator.fromFirmwareSummary(
@@ -210,6 +236,7 @@ class MeasurementViewModel(
 
     private fun cancelJobs() {
         samplesJob?.cancel()
+        rawSamplesJob?.cancel()
         messagesJob?.cancel()
     }
 
@@ -230,10 +257,13 @@ class MeasurementViewModel(
             volumenTotal = parameters.volumenTotal,
             qr = parameters.qr,
             clasificacion = parameters.clasificacion,
-            notas = notas
+            notas = notas,
+            tFlujo = parameters.tFlujo
         )
 
-        return studyRepository.saveStudy(study, samples)
+        // Las masas crudas solo existen si el firmware mandó "M,...": con uno viejo queda
+        // vacío y StudyRepository no inserta nada en raw_mass_samples.
+        return studyRepository.saveStudy(study, samples, rawMassBuffer.toList())
     }
 
     fun reset() {
@@ -241,6 +271,7 @@ class MeasurementViewModel(
         currentSexo = null
         movingWindow.clear()
         movingSum = 0f
+        rawMassBuffer.clear()
         _liveSamples.value = emptyList()
         _results.value = null
         _invalidReason.value = null

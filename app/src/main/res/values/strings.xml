@@ -93,6 +93,7 @@
          Resultados y Detalle de estudio, que grafican la misma curva. -->
     <string name="axis_label_flow">Flujo Q (ml/s)</string>
     <string name="axis_label_time">Tiempo (s)</string>
+    <string name="axis_label_volume">Volumen (ml)</string>
     <string name="stat_flow_actual">Flujo actual</string>
     <string name="stat_elapsed_time">Tiempo transcurrido</string>
     <string name="stat_volume">Vol. acumulado</string>
@@ -115,8 +116,12 @@
     <string name="results_title">Resultados</string>
     <string name="label_complete">Completo</string>
     <string name="label_review">Revisar</string>
+    <!-- Chips cortos para las tarjetas de stats (poco ancho); el texto completo de la ICS
+         ("Dentro del rango de referencia" / "Por debajo del rango de referencia") va en el
+         informe PDF (ver ReportGenerator), que tiene una sección dedicada con más espacio. -->
     <string name="label_normal">Normal</string>
     <string name="label_bajo">Bajo</string>
+    <string name="label_no_evaluable">No evaluable</string>
     <string name="label_qmax">Qmax</string>
     <string name="label_qavg">Qavg</string>
     <string name="label_tvoid">Tvoid</string>
@@ -133,8 +138,13 @@
     <string name="btn_export">Exportar</string>
     <string name="export_sheet_title">Exportar estudio</string>
     <string name="export_download_pdf">Descargar PDF en el celular</string>
+    <string name="export_save_image">Guardar imagen en la galería</string>
     <string name="export_send_email">Enviar por mail</string>
+    <string name="export_csv">Exportar datos (CSV)</string>
     <string name="export_pdf_saved">PDF guardado en el celular</string>
+    <string name="export_image_saved">Imagen guardada en la galería</string>
+    <string name="export_csv_saved">CSV guardado en el celular</string>
+    <string name="export_image_permission_denied">Hace falta el permiso de almacenamiento para guardar en la galería</string>
     <string name="export_error">No se pudo exportar el estudio</string>
     <string name="export_email_subject">Reporte de uroflujometría — UroFlow</string>
 
