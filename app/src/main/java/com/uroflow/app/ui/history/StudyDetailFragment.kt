@@ -24,6 +24,7 @@ import com.uroflow.app.data.model.Sexo
 import com.uroflow.app.data.model.Study
 import com.uroflow.app.data.model.User
 import com.uroflow.app.databinding.FragmentStudyDetailBinding
+import com.uroflow.app.pdf.CsvExportHelper
 import com.uroflow.app.pdf.PdfExportHelper
 import com.uroflow.app.utils.ChartUtils
 import com.uroflow.app.utils.ChipUtils
@@ -84,7 +85,7 @@ class StudyDetailFragment : Fragment() {
             exportPdf { uri -> shareViaEmail(uri) }
         }
         binding.buttonExportCsv.setOnClickListener {
-            exportCsv { Toast.makeText(requireContext(), R.string.export_csv_saved, Toast.LENGTH_SHORT).show() }
+            exportCsv { uri -> startActivity(CsvExportHelper.buildShareIntent(requireContext(), uri)) }
         }
 
         selectStudyFromArgs()
@@ -146,7 +147,7 @@ class StudyDetailFragment : Fragment() {
         ChipUtils.styleClasificacionChip(binding.statQmax.chipResultStatus, study.clasificacion)
 
         binding.statQavg.textResultLabel.text = getString(R.string.label_qavg)
-        binding.statQavg.textResultValue.text = Formatters.formatMlS(study.qavg)
+        binding.statQavg.textResultValue.text = Formatters.formatMlSRounded(study.qavg)
         ChipUtils.styleClasificacionChip(binding.statQavg.chipResultStatus, study.clasificacion)
 
         binding.statTvoid.textResultLabel.text = getString(R.string.label_tvoid)
@@ -165,22 +166,8 @@ class StudyDetailFragment : Fragment() {
         binding.statQr.textResultValue.text = "%.2f".format(study.qr)
         ChipUtils.styleClasificacionChip(binding.statQr.chipResultStatus, study.clasificacion)
 
-        val user = authViewModel.currentUser.value
-        if (user != null) {
-            val sexoTexto = if (user.sexo == Sexo.FEMENINO) {
-                getString(R.string.radio_femenino)
-            } else {
-                getString(R.string.radio_masculino)
-            }
-            val edad = Formatters.calculateAge(user.fechaNacimiento)
-            binding.textIcsReferenceDetail.text = getString(
-                R.string.ics_reference_detail_format,
-                sexoTexto,
-                edad,
-                IcsReference.getQmaxReference(user.sexo)
-            )
-        }
-        binding.textVoidLineDetail.text = Formatters.formatVoidLine(study.qmax, study.volumenTotal)
+        // Sin valores de referencia ni nomograma: solo se informa la línea VOID de la ICS.
+        binding.textIcsReferenceDetail.visibility = View.GONE
 
         ChartUtils.renderFlowChart(
             chart = binding.chartFlowDetail,

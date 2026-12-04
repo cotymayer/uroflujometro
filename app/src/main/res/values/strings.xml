@@ -140,7 +140,7 @@
     <string name="export_download_pdf">Descargar PDF en el celular</string>
     <string name="export_save_image">Guardar imagen en la galería</string>
     <string name="export_send_email">Enviar por mail</string>
-    <string name="export_csv">Exportar datos (CSV)</string>
+    <string name="export_csv">Compartir datos (CSV)</string>
     <string name="export_pdf_saved">PDF guardado en el celular</string>
     <string name="export_image_saved">Imagen guardada en la galería</string>
     <string name="export_csv_saved">CSV guardado en el celular</string>
@@ -163,7 +163,7 @@
     <!-- Detalle de estudio -->
     <string name="study_detail_title_format">Estudio del %1$s</string>
     <string name="label_clinical_parameters">Parámetros clínicos</string>
-    <string name="label_ics_reference">Referencias ICS</string>
+    <string name="label_ics_reference">Registro (notación ICS)</string>
     <string name="ics_reference_detail_format">Paciente: %1$s, %2$d años. Qmax mínimo esperado: %3$.1f ml/s</string>
     <string name="menu_delete_study">Eliminar estudio</string>
     <string name="dialog_delete_study_title">Eliminar estudio</string>

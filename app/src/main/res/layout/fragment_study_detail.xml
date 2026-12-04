@@ -255,16 +255,6 @@
                         android:textSize="13sp"
                         tools:text="Paciente: Femenino, 34 años. Qmax mínimo esperado: 15.0 ml/s" />
 
-                    <TextView
-                        android:id="@+id/textVoidLineDetail"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="@dimen/padding_sm"
-                        android:fontFamily="monospace"
-                        android:textColor="@color/color_text_primary"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        tools:text="VOID: 17/180/–" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 

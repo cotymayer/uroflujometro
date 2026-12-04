@@ -14,6 +14,7 @@ class SplashActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        com.uroflow.app.utils.CrashLog.install(this)
         setContentView(R.layout.activity_splash)
 
         lifecycleScope.launch {
