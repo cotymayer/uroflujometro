@@ -25,18 +25,20 @@ object ChipUtils {
     }
 
     /** Mismo color en todos lados (chips acá, barras del gráfico de evolución, PDF). */
+    // Sin comparación con valores de referencia (no se usa nomograma): NORMAL y BAJO se
+    // muestran igual. Solo se distingue el estudio no evaluable por volumen < 150 ml (RF-09).
     fun colorResFor(clasificacion: Clasificacion): Int = when (clasificacion) {
-        Clasificacion.NORMAL -> R.color.color_accent
-        Clasificacion.BAJO -> R.color.color_warning
+        Clasificacion.NORMAL, Clasificacion.BAJO -> R.color.color_accent
         Clasificacion.NO_EVALUABLE -> R.color.color_text_muted
     }
 
+    /** Solo se muestra el chip cuando el estudio no es evaluable (volumen < 150 ml). */
     fun styleClasificacionChip(chip: Chip, clasificacion: Clasificacion) {
-        val textRes = when (clasificacion) {
-            Clasificacion.NORMAL -> R.string.label_normal
-            Clasificacion.BAJO -> R.string.label_bajo
-            Clasificacion.NO_EVALUABLE -> R.string.label_no_evaluable
+        if (clasificacion != Clasificacion.NO_EVALUABLE) {
+            chip.visibility = android.view.View.GONE
+            return
         }
-        styleChip(chip, chip.context.getString(textRes), colorResFor(clasificacion))
+        chip.visibility = android.view.View.VISIBLE
+        styleChip(chip, chip.context.getString(R.string.label_no_evaluable), colorResFor(clasificacion))
     }
 }
