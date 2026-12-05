@@ -86,8 +86,8 @@ class MeasurementViewModel(
      * Masas crudas acumuladas ("M,<ms>,<masa_g>") durante la medición en curso, solo para
      * persistirlas con el estudio ([saveStudy]) por trazabilidad (sección 8.1.1): no se usan
      * para calcular ningún parámetro ni para la curva en vivo, que siempre vienen de las "D"
-     * ya procesadas por el firmware (ver [addSample]). Con un firmware viejo que nunca manda
-     * "M,..." queda vacío y no se guarda nada en `raw_mass_samples`.
+     * ya procesadas por el firmware (ver [addSample]). El firmware definitivo no envía "M,...",
+     * así que en la práctica queda vacío y no se guarda nada en `raw_mass_samples`.
      */
     private val rawMassBuffer = mutableListOf<RawMassSample>()
 
@@ -258,8 +258,8 @@ class MeasurementViewModel(
             tFlujo = parameters.tFlujo
         )
 
-        // Las masas crudas solo existen si el firmware mandó "M,...": con uno viejo queda
-        // vacío y StudyRepository no inserta nada en raw_mass_samples.
+        // Las masas crudas solo existen si el firmware mandó "M,..." (solo el de desarrollo):
+        // con el definitivo queda vacío y StudyRepository no inserta nada en raw_mass_samples.
         return studyRepository.saveStudy(study, samples, rawMassBuffer.toList())
     }
 

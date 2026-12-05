@@ -76,7 +76,7 @@ class BleManager private constructor(context: Context) : BleDataSource {
     private val _samples = MutableSharedFlow<WeightSample>(extraBufferCapacity = 512)
     override val samples: SharedFlow<WeightSample> = _samples.asSharedFlow()
 
-    /** Muestras "M,<ms>,<masa_g>" (firmware nuevo). Mismo motivo de buffer que [_samples]. */
+    /** Muestras "M,<ms>,<masa_g>" (solo firmware de desarrollo; el definitivo no las envía). Mismo motivo de buffer que [_samples]. */
     private val _rawMassReadings = MutableSharedFlow<RawMassReading>(extraBufferCapacity = 512)
     override val rawMassReadings: SharedFlow<RawMassReading> = _rawMassReadings.asSharedFlow()
 

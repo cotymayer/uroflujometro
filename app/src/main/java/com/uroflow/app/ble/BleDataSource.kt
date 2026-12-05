@@ -14,7 +14,7 @@ interface BleDataSource {
     val samples: SharedFlow<WeightSample>
 
     /**
-     * Muestras "M,<ms>,<masa_g>" a 10 Hz (firmware nuevo): masa tareada SIN promediar ni
+     * Muestras "M,<ms>,<masa_g>" (solo firmware de desarrollo; el definitivo no las envía): masa tareada SIN promediar ni
      * derivar, una por cada lectura real del HX711. Vacío/sin emisiones con un firmware viejo
      * que no manda "M" — ver [com.uroflow.app.viewmodel.MeasurementViewModel] para cómo se
      * detecta esto y se cae al camino de siempre basado en [samples].

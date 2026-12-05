@@ -25,8 +25,8 @@ class StudyRepository(
 
     /**
      * @param rawMassSamples masas crudas de la medición (mensajes "M,..."), para poder
-     *   reprocesarlas en el futuro. Vacía si el firmware no las mandó (compatibilidad con
-     *   estudios/firmwares viejos) — no inserta nada en ese caso.
+     *   reprocesarlas en el futuro. Vacía con el firmware definitivo, que no las envía
+     *   (solo las mandaba uno de desarrollo): no inserta nada en ese caso.
      */
     suspend fun saveStudy(
         study: Study,

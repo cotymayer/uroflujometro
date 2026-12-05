@@ -77,7 +77,8 @@ object ClinicalParametersCalculator {
      *  - Qmax = máximo del promedio móvil de 20 muestras (2 s) del flujo, igual que N_QMAX
      *    del firmware. Un pico crudo de una sola muestra da un número mayor al real.
      *  - Inicio = primera muestra de una racha de 3 seguidas con flujo > 1 ml/s y peso > 3 g.
-     *  - Fin = última muestra (de toda la medición) con flujo > 1 ml/s.
+     *  - Fin = primera muestra a partir de la cual la masa no aumenta más de 1 g en 5 s
+ *    (criterio propio del camino de respaldo; el firmware usa 5 s con caudal < 1 ml/s).
      *  - Tiempo de micción = fin − inicio.
      *  - Tiempo de flujo = suma de los intervalos entre muestras consecutivas cuyo flujo
      *    sea > 1 ml/s (puede diferir un poco del tiempo de micción si hay huecos sin flujo
