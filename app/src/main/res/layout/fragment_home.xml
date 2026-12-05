@@ -193,7 +193,7 @@
                         </LinearLayout>
 
                         <com.google.android.material.chip.Chip
-                            android:id="@+id/chipLastStudyClasificacion"
+                            android:id="@+id/chipLastStudyQmax"
                             style="@style/Widget.Material3.Chip.Assist"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"

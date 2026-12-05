@@ -200,15 +200,14 @@ class MeasurementViewModel(
 
     /** Fin de micción detectado por el propio firmware: se usan los seis valores del RESUMEN tal cual. */
     private fun applyFirmwareSummary(summary: BleMessage.Summary) {
-        val sexo = currentSexo ?: return
+        if (currentSexo == null) return
         _results.value = ClinicalParametersCalculator.fromFirmwareSummary(
             volumenMl = summary.volumenMl,
             qmax = summary.qmax,
             qavg = summary.qavg,
             tFlujoS = summary.tFlujoS,
             tMiccionS = summary.tMiccionS,
-            tAQmaxS = summary.tAQmaxS,
-            sexo = sexo
+            tAQmaxS = summary.tAQmaxS
         )
         _measurementState.value = MeasurementState.FINISHED
         cancelJobs()
@@ -222,14 +221,13 @@ class MeasurementViewModel(
      */
     fun stopManually() {
         bleDataSource.sendStopMeasurement()
-        val sexo = currentSexo
         val samples = _liveSamples.value
-        if (sexo == null || samples.isEmpty()) {
+        if (currentSexo == null || samples.isEmpty()) {
             _measurementState.value = MeasurementState.ERROR
             cancelJobs()
             return
         }
-        _results.value = ClinicalParametersCalculator.calculate(samples, sexo)
+        _results.value = ClinicalParametersCalculator.calculate(samples)
         _measurementState.value = MeasurementState.FINISHED
         cancelJobs()
     }
@@ -241,9 +239,9 @@ class MeasurementViewModel(
     }
 
     /** @param notas si no es null, el estudio queda marcado como no interpretable con ese motivo. */
-    suspend fun saveStudy(userId: Long, sexo: Sexo, notas: String? = null): Long {
+    suspend fun saveStudy(userId: Long, notas: String? = null): Long {
         val samples = _liveSamples.value
-        val parameters = _results.value ?: ClinicalParametersCalculator.calculate(samples, sexo)
+        val parameters = _results.value ?: ClinicalParametersCalculator.calculate(samples)
         _invalidReason.value = notas
 
         val study = Study(
@@ -256,7 +254,6 @@ class MeasurementViewModel(
             tqmax = parameters.tqmax,
             volumenTotal = parameters.volumenTotal,
             qr = parameters.qr,
-            clasificacion = parameters.clasificacion,
             notas = notas,
             tFlujo = parameters.tFlujo
         )

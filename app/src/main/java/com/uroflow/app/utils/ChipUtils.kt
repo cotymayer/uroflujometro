@@ -5,10 +5,9 @@ import androidx.core.content.ContextCompat
 import androidx.core.graphics.ColorUtils
 import com.google.android.material.chip.Chip
 import com.uroflow.app.R
-import com.uroflow.app.data.model.Clasificacion
 
 /**
- * Estiliza los Chip de Material como "pills" de estado (Normal/Bajo/No evaluable,
+ * Estiliza los Chip de Material como "pills" de estado (No evaluable,
  * Completo/Revisar), reutilizado en Home, Resultados, Historial y Detalle de estudio.
  */
 object ChipUtils {
@@ -24,21 +23,20 @@ object ChipUtils {
         chip.isFocusable = false
     }
 
-    /** Mismo color en todos lados (chips acá, barras del gráfico de evolución, PDF). */
-    // Sin comparación con valores de referencia (no se usa nomograma): NORMAL y BAJO se
-    // muestran igual. Solo se distingue el estudio no evaluable por volumen < 150 ml (RF-09).
-    fun colorResFor(clasificacion: Clasificacion): Int = when (clasificacion) {
-        Clasificacion.NORMAL, Clasificacion.BAJO -> R.color.color_accent
-        Clasificacion.NO_EVALUABLE -> R.color.color_text_muted
-    }
+    /**
+     * Mismo color para todos los estudios (chips y barras del gráfico de evolución). Sin
+     * valores de referencia: solo se distingue en gris el estudio con volumen < 150 ml (RF-09).
+     */
+    fun colorResFor(volumenInsuficiente: Boolean): Int =
+        if (volumenInsuficiente) R.color.color_text_muted else R.color.color_accent
 
-    /** Solo se muestra el chip cuando el estudio no es evaluable (volumen < 150 ml). */
-    fun styleClasificacionChip(chip: Chip, clasificacion: Clasificacion) {
-        if (clasificacion != Clasificacion.NO_EVALUABLE) {
+    /** Solo se muestra el chip cuando el volumen evacuado es menor que 150 ml. */
+    fun styleVolumenInsuficienteChip(chip: Chip, volumenInsuficiente: Boolean) {
+        if (!volumenInsuficiente) {
             chip.visibility = android.view.View.GONE
             return
         }
         chip.visibility = android.view.View.VISIBLE
-        styleChip(chip, chip.context.getString(R.string.label_no_evaluable), colorResFor(clasificacion))
+        styleChip(chip, chip.context.getString(R.string.label_no_evaluable), colorResFor(true))
     }
 }

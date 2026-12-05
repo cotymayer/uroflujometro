@@ -44,6 +44,6 @@
             android:clickable="false"
             android:focusable="false"
             android:textSize="11sp"
-            tools:text="Normal" />
+            tools:text="No evaluable" />
     </LinearLayout>
 </com.google.android.material.card.MaterialCardView>

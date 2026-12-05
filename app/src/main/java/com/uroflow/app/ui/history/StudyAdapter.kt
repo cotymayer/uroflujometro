@@ -35,7 +35,7 @@ class StudyAdapter(
                 Formatters.formatSeconds(study.tvoid)
             )
             val qmaxText = context.getString(R.string.label_qmax_value, study.qmax.roundToInt().toString())
-            val colorRes = ChipUtils.colorResFor(study.clasificacion)
+            val colorRes = ChipUtils.colorResFor(study.volumenInsuficiente)
             ChipUtils.styleChip(binding.chipStudyQmax, qmaxText, colorRes)
 
             binding.root.setOnClickListener { onStudyClick(study) }

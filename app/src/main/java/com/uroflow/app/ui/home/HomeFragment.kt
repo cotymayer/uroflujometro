@@ -205,8 +205,8 @@ class HomeFragment : Fragment() {
         )
 
         val qmaxText = getString(R.string.label_qmax_value, study.qmax.roundToInt().toString())
-        val colorRes = ChipUtils.colorResFor(study.clasificacion)
-        ChipUtils.styleChip(binding.chipLastStudyClasificacion, qmaxText, colorRes)
+        val colorRes = ChipUtils.colorResFor(study.volumenInsuficiente)
+        ChipUtils.styleChip(binding.chipLastStudyQmax, qmaxText, colorRes)
     }
 
     override fun onDestroyView() {

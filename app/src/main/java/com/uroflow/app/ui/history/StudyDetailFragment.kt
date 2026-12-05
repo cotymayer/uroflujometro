@@ -30,7 +30,6 @@ import com.uroflow.app.utils.ChartUtils
 import com.uroflow.app.utils.ChipUtils
 import com.uroflow.app.utils.Formatters
 import com.uroflow.app.utils.GalleryPermission
-import com.uroflow.app.utils.IcsReference
 import com.uroflow.app.viewmodel.AuthViewModel
 import com.uroflow.app.viewmodel.HistoryViewModel
 import kotlinx.coroutines.launch
@@ -144,30 +143,28 @@ class StudyDetailFragment : Fragment() {
 
         binding.statQmax.textResultLabel.text = getString(R.string.label_qmax)
         binding.statQmax.textResultValue.text = Formatters.formatMlSRounded(study.qmax)
-        ChipUtils.styleClasificacionChip(binding.statQmax.chipResultStatus, study.clasificacion)
+        ChipUtils.styleVolumenInsuficienteChip(binding.statQmax.chipResultStatus, study.volumenInsuficiente)
 
         binding.statQavg.textResultLabel.text = getString(R.string.label_qavg)
         binding.statQavg.textResultValue.text = Formatters.formatMlSRounded(study.qavg)
-        ChipUtils.styleClasificacionChip(binding.statQavg.chipResultStatus, study.clasificacion)
+        ChipUtils.styleVolumenInsuficienteChip(binding.statQavg.chipResultStatus, study.volumenInsuficiente)
 
         binding.statTvoid.textResultLabel.text = getString(R.string.label_tvoid)
         binding.statTvoid.textResultValue.text = Formatters.formatSeconds(study.tvoid)
-        ChipUtils.styleClasificacionChip(binding.statTvoid.chipResultStatus, study.clasificacion)
+        ChipUtils.styleVolumenInsuficienteChip(binding.statTvoid.chipResultStatus, study.volumenInsuficiente)
 
         binding.statTqmax.textResultLabel.text = getString(R.string.label_tqmax)
         binding.statTqmax.textResultValue.text = Formatters.formatSeconds(study.tqmax)
-        ChipUtils.styleClasificacionChip(binding.statTqmax.chipResultStatus, study.clasificacion)
+        ChipUtils.styleVolumenInsuficienteChip(binding.statTqmax.chipResultStatus, study.volumenInsuficiente)
 
         binding.statVolumeTotal.textResultLabel.text = getString(R.string.label_volume_total)
         binding.statVolumeTotal.textResultValue.text = Formatters.formatMlRounded10(study.volumenTotal)
-        ChipUtils.styleClasificacionChip(binding.statVolumeTotal.chipResultStatus, study.clasificacion)
+        ChipUtils.styleVolumenInsuficienteChip(binding.statVolumeTotal.chipResultStatus, study.volumenInsuficiente)
 
         binding.statQr.textResultLabel.text = getString(R.string.label_qr)
         binding.statQr.textResultValue.text = "%.2f".format(study.qr)
-        ChipUtils.styleClasificacionChip(binding.statQr.chipResultStatus, study.clasificacion)
+        ChipUtils.styleVolumenInsuficienteChip(binding.statQr.chipResultStatus, study.volumenInsuficiente)
 
-        // Sin valores de referencia ni nomograma: solo se informa la línea VOID de la ICS.
-        binding.textIcsReferenceDetail.visibility = View.GONE
 
         ChartUtils.renderFlowChart(
             chart = binding.chartFlowDetail,

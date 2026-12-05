@@ -233,7 +233,7 @@ class MeasurementFragment : Fragment() {
         // Persistimos el estudio antes de mostrar Resultados: es lo que hace que después
         // aparezca en Home ("último estudio") y en Historial.
         viewLifecycleOwner.lifecycleScope.launch {
-            measurementViewModel.saveStudy(userId, sexo, notas)
+            measurementViewModel.saveStudy(userId, notas)
             findNavController().navigate(R.id.action_measurementFragment_to_resultsFragment)
         }
     }

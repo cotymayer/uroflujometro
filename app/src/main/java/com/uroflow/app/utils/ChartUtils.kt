@@ -204,7 +204,7 @@ object ChartUtils {
         val sorted = studies.sortedBy { it.fechaHora }
         val entries = sorted.mapIndexed { index, study -> BarEntry(index.toFloat(), study.qmax) }
         val barColors = sorted.map { study ->
-            ContextCompat.getColor(chart.context, ChipUtils.colorResFor(study.clasificacion))
+            ContextCompat.getColor(chart.context, ChipUtils.colorResFor(study.volumenInsuficiente))
         }
 
         val dataSet = BarDataSet(entries, "Qmax").apply {

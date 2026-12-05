@@ -1,8 +1,6 @@
 package com.uroflow.app.processing
 
-import com.uroflow.app.data.model.Clasificacion
 import com.uroflow.app.data.model.FlowSample
-import com.uroflow.app.data.model.Sexo
 import com.uroflow.app.utils.IcsReference
 
 data class ClinicalParameters(
@@ -13,10 +11,12 @@ data class ClinicalParameters(
     val tqmax: Float,
     val volumenTotal: Float,
     val qr: Float,
-    val clasificacion: Clasificacion,
     /** Tiempo de flujo: solo la parte del tiempo de micción con flujo > umbral (no incluye pausas). */
     val tFlujo: Float = 0f
-)
+) {
+    /** Aviso de calidad, no una clasificación clínica: volumen menor que el mínimo interpretable. */
+    val volumenInsuficiente: Boolean get() = volumenTotal < IcsReference.MIN_VOLUME_ML
+}
 
 object ClinicalParametersCalculator {
 
@@ -51,11 +51,9 @@ object ClinicalParametersCalculator {
         qavg: Float,
         tFlujoS: Float,
         tMiccionS: Float,
-        tAQmaxS: Float,
-        sexo: Sexo
+        tAQmaxS: Float
     ): ClinicalParameters {
         val qr = if (qmax != 0f) qavg / qmax else 0f
-        val clasificacion = IcsReference.clasificar(qmax, volumenMl, sexo)
 
         return ClinicalParameters(
             qmax = qmax,
@@ -64,7 +62,6 @@ object ClinicalParametersCalculator {
             tqmax = tAQmaxS,
             volumenTotal = volumenMl,
             qr = qr,
-            clasificacion = clasificacion,
             tFlujo = tFlujoS
         )
     }
@@ -90,7 +87,7 @@ object ClinicalParametersCalculator {
      *    cualquier cosa.
      *  - Tiempo a Qmax = instante del Qmax − inicio.
      */
-    fun calculate(samples: List<FlowSample>, sexo: Sexo): ClinicalParameters {
+    fun calculate(samples: List<FlowSample>): ClinicalParameters {
         val ordered = samples.sortedBy { it.timestamp }
 
         val volumenTotal = ordered.last().pesoGramos
@@ -110,8 +107,6 @@ object ClinicalParametersCalculator {
         val qavg = if (tFlujo > 0f) volumenTotal / tFlujo else 0f
         val qr = if (qmax != 0f) qavg / qmax else 0f
 
-        val clasificacion = IcsReference.clasificar(qmax, volumenTotal, sexo)
-
         return ClinicalParameters(
             qmax = qmax,
             qavg = qavg,
@@ -119,7 +114,6 @@ object ClinicalParametersCalculator {
             tqmax = tAQmax,
             volumenTotal = volumenTotal,
             qr = qr,
-            clasificacion = clasificacion,
             tFlujo = tFlujo
         )
     }

@@ -19,7 +19,6 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.uroflow.app.R
 import com.uroflow.app.ble.BleManager
 import com.uroflow.app.data.local.AppDatabase
-import com.uroflow.app.data.model.Clasificacion
 import com.uroflow.app.data.model.FlowSample
 import com.uroflow.app.data.model.Study
 import com.uroflow.app.data.model.User
@@ -31,7 +30,6 @@ import com.uroflow.app.utils.ChartUtils
 import com.uroflow.app.utils.ChipUtils
 import com.uroflow.app.utils.Formatters
 import com.uroflow.app.utils.GalleryPermission
-import com.uroflow.app.utils.IcsReference
 import com.uroflow.app.viewmodel.AuthViewModel
 import com.uroflow.app.viewmodel.HistoryViewModel
 import com.uroflow.app.viewmodel.MeasurementViewModel
@@ -114,34 +112,33 @@ class ResultsFragment : Fragment() {
         val results = measurementViewModel.results.value ?: return
         val sexo = authViewModel.currentUser.value?.sexo
 
-        val (statusText, statusColor) = when (results.clasificacion) {
-            Clasificacion.NORMAL, Clasificacion.BAJO -> getString(R.string.label_complete) to R.color.color_accent
-            Clasificacion.NO_EVALUABLE -> getString(R.string.label_no_evaluable) to R.color.color_text_muted
+        val (statusText, statusColor) = if (results.volumenInsuficiente) {
+            getString(R.string.label_no_evaluable) to R.color.color_text_muted
+        } else {
+            getString(R.string.label_complete) to R.color.color_accent
         }
         ChipUtils.styleChip(binding.chipStatus, statusText, statusColor)
 
         binding.statQmax.textResultLabel.text = getString(R.string.label_qmax)
         binding.statQmax.textResultValue.text = Formatters.formatMlSRounded(results.qmax)
-        ChipUtils.styleClasificacionChip(binding.statQmax.chipResultStatus, results.clasificacion)
+        ChipUtils.styleVolumenInsuficienteChip(binding.statQmax.chipResultStatus, results.volumenInsuficiente)
 
         binding.statQavg.textResultLabel.text = getString(R.string.label_qavg)
         binding.statQavg.textResultValue.text = Formatters.formatMlSRounded(results.qavg)
-        ChipUtils.styleClasificacionChip(binding.statQavg.chipResultStatus, results.clasificacion)
+        ChipUtils.styleVolumenInsuficienteChip(binding.statQavg.chipResultStatus, results.volumenInsuficiente)
 
         binding.statTvoid.textResultLabel.text = getString(R.string.label_tvoid)
         binding.statTvoid.textResultValue.text = Formatters.formatSeconds(results.tvoid)
-        ChipUtils.styleClasificacionChip(binding.statTvoid.chipResultStatus, results.clasificacion)
+        ChipUtils.styleVolumenInsuficienteChip(binding.statTvoid.chipResultStatus, results.volumenInsuficiente)
 
         binding.statVolumeTotal.textResultLabel.text = getString(R.string.label_volume_total)
         binding.statVolumeTotal.textResultValue.text = Formatters.formatMlRounded10(results.volumenTotal)
-        ChipUtils.styleClasificacionChip(binding.statVolumeTotal.chipResultStatus, results.clasificacion)
+        ChipUtils.styleVolumenInsuficienteChip(binding.statVolumeTotal.chipResultStatus, results.volumenInsuficiente)
 
         binding.textTqmax.text = getString(R.string.label_tqmax_value, Formatters.formatSeconds(results.tqmax))
         binding.textTiempoFlujo.text =
             getString(R.string.label_tiempo_flujo_value, Formatters.formatSeconds(results.tFlujo))
         binding.textQr.text = getString(R.string.label_qr_value, "%.2f".format(results.qr))
-        // Sin valores de referencia ni nomograma.
-        binding.textIcsReference.visibility = View.GONE
 
         val invalidReason = measurementViewModel.invalidReason.value
         binding.textInvalidBanner.visibility = if (invalidReason != null) View.VISIBLE else View.GONE

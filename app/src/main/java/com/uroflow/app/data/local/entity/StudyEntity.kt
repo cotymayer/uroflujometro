@@ -5,7 +5,6 @@ import androidx.room.Entity
 import androidx.room.ForeignKey
 import androidx.room.Index
 import androidx.room.PrimaryKey
-import com.uroflow.app.data.model.Clasificacion
 import com.uroflow.app.data.model.Study
 
 @Entity(
@@ -39,8 +38,6 @@ data class StudyEntity(
     val volumenTotal: Float,
     @ColumnInfo(name = "qr")
     val qr: Float,
-    @ColumnInfo(name = "clasificacion")
-    val clasificacion: String,
     @ColumnInfo(name = "notas")
     val notas: String?,
     @ColumnInfo(name = "t_flujo", defaultValue = "0")
@@ -57,7 +54,6 @@ fun StudyEntity.toModel(): Study = Study(
     tqmax = tqmax,
     volumenTotal = volumenTotal,
     qr = qr,
-    clasificacion = Clasificacion.valueOf(clasificacion),
     notas = notas,
     tFlujo = tFlujo
 )
@@ -72,7 +68,6 @@ fun Study.toEntity(): StudyEntity = StudyEntity(
     tqmax = tqmax,
     volumenTotal = volumenTotal,
     qr = qr,
-    clasificacion = clasificacion.name,
     notas = notas,
     tFlujo = tFlujo
 )

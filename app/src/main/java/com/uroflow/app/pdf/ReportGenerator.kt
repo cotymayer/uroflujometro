@@ -17,13 +17,11 @@ import android.os.Environment
 import android.provider.MediaStore
 import android.util.Log
 import androidx.core.content.FileProvider
-import com.uroflow.app.data.model.Clasificacion
 import com.uroflow.app.data.model.FlowSample
 import com.uroflow.app.data.model.Sexo
 import com.uroflow.app.data.model.Study
 import com.uroflow.app.data.model.User
 import com.uroflow.app.utils.Formatters
-import com.uroflow.app.utils.IcsReference
 import java.io.File
 import java.util.Locale
 import kotlin.math.abs
@@ -255,7 +253,7 @@ object ReportGenerator {
         val resultsRect = RectF(MARGIN, resultsTop, MARGIN + contentWidth, resultsTop + resultsBoxHeight(resultRows.size))
         drawResultsGrid(canvas, resultsRect, resultRows, sectionPaint, labelPaint, bodyPaint, borderPaint)
 
-        // 4. Evaluación del registro: clasificación + línea VOID + referencia ICS, al final.
+        // 4. Registro en notación ICS (línea VOID) y aviso de volumen insuficiente, al final.
         val evalTop = resultsRect.bottom + gap
         val evalRect = RectF(MARGIN, evalTop, MARGIN + contentWidth, evalTop + EVAL_BOX_HEIGHT)
         drawEvaluationBox(
@@ -322,10 +320,9 @@ object ReportGenerator {
     }
 
     /**
-     * Clasificación + línea VOID (ICS: Qmax/Volumen evacuado/Volumen residual — este último
-     * siempre en guion, no se mide) + referencia ICS. El aviso de que la comparación es
-     * simplificada (no un nomograma real ajustado por edad y volumen) va siempre, para que
-     * quien lea el PDF no lo confunda con una lectura clínica validada — ver [IcsReference].
+     * Línea VOID (ICS: Qmax/Volumen evacuado/Volumen residual — este último siempre en
+     * guion, no se mide). Sin clasificación ni valores de referencia: la interpretación queda
+     * a criterio del profesional. Solo se avisa si el volumen es menor que 150 ml.
      */
     private fun drawEvaluationBox(
         canvas: Canvas,
@@ -354,7 +351,7 @@ object ReportGenerator {
 
         // Sin valores de referencia ni nomograma. Solo se avisa si el volumen no alcanza
         // los 150 ml que la ICS considera mínimos para interpretar el estudio (RF-09).
-        val nota = if (study.clasificacion == Clasificacion.NO_EVALUABLE) {
+        val nota = if (study.volumenInsuficiente) {
             "Volumen evacuado menor que 150 ml: registro no evaluable. "
         } else {
             ""

@@ -13,7 +13,6 @@ import com.uroflow.app.data.local.dao.UserDao
 import com.uroflow.app.data.local.entity.FlowSampleEntity
 import com.uroflow.app.data.local.entity.StudyEntity
 import androidx.room.InvalidationTracker
-import com.uroflow.app.data.model.Clasificacion
 import com.uroflow.app.data.model.Sexo
 import com.uroflow.app.repository.StudyRepository
 import kotlinx.coroutines.Dispatchers
@@ -98,9 +97,8 @@ class MeasurementViewModelTest {
         assertEquals(8.9f, results.tFlujo, DELTA)
         assertEquals(8.8f, results.tvoid, DELTA)
         assertEquals(7.5f, results.tqmax, DELTA)
-        // 108 ml < 150 ml (mínimo ICS interpretable): NO_EVALUABLE, aunque el Qmax (19.5) de
-        // esta prueba real hubiera dado NORMAL.
-        assertEquals(Clasificacion.NO_EVALUABLE, results.clasificacion)
+        // 108 ml < 150 ml (mínimo ICS interpretable): se avisa por volumen insuficiente.
+        assertTrue(results.volumenInsuficiente)
     }
 
     @Test

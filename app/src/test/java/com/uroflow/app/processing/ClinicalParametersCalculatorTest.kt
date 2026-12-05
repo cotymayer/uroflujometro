@@ -1,9 +1,9 @@
 package com.uroflow.app.processing
 
-import com.uroflow.app.data.model.Clasificacion
 import com.uroflow.app.data.model.FlowSample
-import com.uroflow.app.data.model.Sexo
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ClinicalParametersCalculatorTest {
@@ -19,8 +19,7 @@ class ClinicalParametersCalculatorTest {
             qavg = 12.2f,
             tFlujoS = 8.9f,
             tMiccionS = 8.8f,
-            tAQmaxS = 7.5f,
-            sexo = Sexo.MASCULINO
+            tAQmaxS = 7.5f
         )
 
         assertEquals(108f, result.volumenTotal, DELTA)
@@ -29,36 +28,24 @@ class ClinicalParametersCalculatorTest {
         assertEquals(8.9f, result.tFlujo, DELTA)
         assertEquals(8.8f, result.tvoid, DELTA)
         assertEquals(7.5f, result.tqmax, DELTA)
-        // 108 ml < 150 ml (mínimo ICS para que el estudio sea interpretable): NO_EVALUABLE,
-        // aunque el Qmax (19.5) hubiera dado NORMAL. Esta prueba real quedaría hoy marcada
-        // así, no por el Qmax sino por el volumen.
-        assertEquals(Clasificacion.NO_EVALUABLE, result.clasificacion)
+        // 108 ml < 150 ml (mínimo ICS para que el estudio sea interpretable): se avisa.
+        assertTrue(result.volumenInsuficiente)
     }
 
     @Test
-    fun `fromFirmwareSummary clasifica BAJO si el qmax no llega al umbral`() {
-        val masculino = ClinicalParametersCalculator.fromFirmwareSummary(
-            volumenMl = 200f, qmax = 10f, qavg = 8f, tFlujoS = 5f, tMiccionS = 5f, tAQmaxS = 2f,
-            sexo = Sexo.MASCULINO
-        )
-        assertEquals(Clasificacion.BAJO, masculino.clasificacion) // 10 < 12
-
-        val femenino = ClinicalParametersCalculator.fromFirmwareSummary(
-            volumenMl = 200f, qmax = 13f, qavg = 8f, tFlujoS = 5f, tMiccionS = 5f, tAQmaxS = 2f,
-            sexo = Sexo.FEMENINO
-        )
-        assertEquals(Clasificacion.BAJO, femenino.clasificacion) // 13 < 15
-    }
-
-    @Test
-    fun `fromFirmwareSummary clasifica NO_EVALUABLE si el volumen no llega al minimo de la ICS`() {
-        // Qmax de sobra (30 >= 12), pero volumen por debajo de los 150 ml mínimos: no es
-        // interpretable según la ICS, sin importar qué tan bueno sea el Qmax.
+    fun `volumen de 150 ml o mas no genera aviso, sin importar el qmax`() {
         val result = ClinicalParametersCalculator.fromFirmwareSummary(
-            volumenMl = 149f, qmax = 30f, qavg = 20f, tFlujoS = 5f, tMiccionS = 5f, tAQmaxS = 2f,
-            sexo = Sexo.MASCULINO
+            volumenMl = 150f, qmax = 5f, qavg = 4f, tFlujoS = 5f, tMiccionS = 5f, tAQmaxS = 2f
         )
-        assertEquals(Clasificacion.NO_EVALUABLE, result.clasificacion)
+        assertFalse(result.volumenInsuficiente)
+    }
+
+    @Test
+    fun `volumen menor que 150 ml genera el aviso de calidad`() {
+        val result = ClinicalParametersCalculator.fromFirmwareSummary(
+            volumenMl = 149f, qmax = 30f, qavg = 20f, tFlujoS = 5f, tMiccionS = 5f, tAQmaxS = 2f
+        )
+        assertTrue(result.volumenInsuficiente)
     }
 
     // ---------- Camino de respaldo: sin RESUMEN, se recalcula sobre las muestras D ----------
@@ -137,7 +124,7 @@ class ClinicalParametersCalculatorTest {
     @Test
     fun `calculate reproduce Qmax por promedio movil, no el pico crudo`() {
         val samples = buildSyntheticSamples()
-        val result = ClinicalParametersCalculator.calculate(samples, Sexo.MASCULINO)
+        val result = ClinicalParametersCalculator.calculate(samples)
 
         // La meseta entera es de 20.0: el promedio móvil de 20 muestras da exactamente eso
         // (no hay ningún pico crudo más alto en este dataset a propósito, para que el
@@ -148,7 +135,7 @@ class ClinicalParametersCalculatorTest {
     @Test
     fun `calculate detecta inicio y fin igual que el firmware (racha de 3, ultimo sobre el umbral)`() {
         val samples = buildSyntheticSamples()
-        val result = ClinicalParametersCalculator.calculate(samples, Sexo.MASCULINO)
+        val result = ClinicalParametersCalculator.calculate(samples)
 
         // inicio=0.3s (primera de la racha de 3), fin=3.6s (última muestra con flujo>1).
         assertEquals(3.3f, result.tvoid, DELTA) // tiempo de micción = fin - inicio
@@ -158,7 +145,7 @@ class ClinicalParametersCalculatorTest {
     @Test
     fun `calculate usa el peso de la ULTIMA muestra como volumen, no flujo integrado`() {
         val samples = buildSyntheticSamples()
-        val result = ClinicalParametersCalculator.calculate(samples, Sexo.MASCULINO)
+        val result = ClinicalParametersCalculator.calculate(samples)
 
         assertEquals(samples.last().pesoGramos, result.volumenTotal, DELTA)
     }
@@ -166,7 +153,7 @@ class ClinicalParametersCalculatorTest {
     @Test
     fun `calculate usa Qavg = volumen sobre tiempo de flujo (ICS), no promedio de positivos`() {
         val samples = buildSyntheticSamples()
-        val result = ClinicalParametersCalculator.calculate(samples, Sexo.MASCULINO)
+        val result = ClinicalParametersCalculator.calculate(samples)
 
         // tFlujo = suma de intervalos entre muestras consecutivas con flujo>1 ml/s.
         assertEquals(3.4f, result.tFlujo, DELTA)
@@ -189,7 +176,7 @@ class ClinicalParametersCalculatorTest {
             FlowSample(0, 0, 200L, 5f, 0.4f)
         )
         // No debe tirar excepción aunque no haya un vaciado real reconocible.
-        val result = ClinicalParametersCalculator.calculate(samples, Sexo.MASCULINO)
+        val result = ClinicalParametersCalculator.calculate(samples)
         assertEquals(5f, result.volumenTotal, DELTA)
     }
 
