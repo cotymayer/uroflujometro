@@ -432,7 +432,6 @@ object ReportGenerator {
         val valueOf: (FlowSample) -> Float,
         val valueLabelOf: (Float) -> String,
         val scaleNote: String,
-        val qmaxMarker: Pair<Float, Float>?,
         val voidingStartS: Float?,
         val voidingEndS: Float?
     ) {
@@ -479,7 +478,6 @@ object ReportGenerator {
 
                 val voidingStartS = voidingStartMs?.let { (it - originMs) / 1000f }
                 val voidingEndS = voidingEndMs?.let { (it - originMs) / 1000f }
-                val qmaxX = if (voidingStartS != null) voidingStartS + study.tqmax else study.tqmax
 
                 val flowSpec = ChartSpec(
                     title = "Flujo urinario Q(t)",
@@ -490,7 +488,6 @@ object ReportGenerator {
                     valueOf = { it.flujoMlS.coerceAtLeast(0f) },
                     valueLabelOf = { "${it.roundToInt()}" },
                     scaleNote = "Eje X: Tiempo ($timeLabel)   ·   Eje Y: Flujo ($flowLabel)",
-                    qmaxMarker = study.qmax.takeIf { it > 0f }?.let { qmaxX to it.coerceAtLeast(0f) },
                     voidingStartS = voidingStartS,
                     voidingEndS = voidingEndS
                 )
@@ -503,7 +500,6 @@ object ReportGenerator {
                     valueOf = { it.pesoGramos.coerceAtLeast(0f) / 10f },
                     valueLabelOf = { "${(it * 10f).roundToInt()}" },
                     scaleNote = "Eje X: Tiempo ($timeLabel)   ·   Eje Y: Volumen ($volumeLabel)",
-                    qmaxMarker = null,
                     voidingStartS = null,
                     voidingEndS = null
                 )
@@ -580,10 +576,6 @@ object ReportGenerator {
             style = Paint.Style.STROKE
             pathEffect = DashPathEffect(floatArrayOf(3f, 3f), 0f)
         }
-        val markerLabelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = colorError
-            textSize = 7.5f
-        }
 
         canvas.save()
         canvas.clipRect(plotLeft, plotTop, plotRight, plotBottom)
@@ -611,11 +603,7 @@ object ReportGenerator {
         }
         canvas.drawPath(path, linePaint)
 
-        if (spec.qmaxMarker != null) {
-            val (tS, value) = spec.qmaxMarker
-            val y = toY(value)
-            canvas.drawCircle(toX(tS), y, 2f, Paint(markerLabelPaint).apply { style = Paint.Style.FILL })
-        }
+        // El Qmax no se marca sobre la curva (versión 1.2.6): se informa solo en la tabla.
         spec.voidingStartS?.let { canvas.drawLine(toX(it), plotTop, toX(it), plotBottom, markerPaint) }
         spec.voidingEndS?.let { canvas.drawLine(toX(it), plotTop, toX(it), plotBottom, markerPaint) }
 

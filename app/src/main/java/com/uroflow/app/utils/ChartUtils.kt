@@ -35,15 +35,9 @@ object ChartUtils {
      * ráfagas y desordenaría los puntos), normalizado para que arranque en 0 en la primera
      * muestra de la lista.
      *
-     * @param qmax valor de Qmax (el de la ICS: promedio de 2 s, no el pico crudo). Si se
-     *   pasa junto con [tQmaxSeconds], se marca con un punto y una línea horizontal con el
-     *   valor exacto — así no parece un error que el número sea menor que el pico VISIBLE de
-     *   la curva cruda (que sí puede ser mayor, es ruido de una sola muestra).
-     * @param tQmaxSeconds tiempo a Qmax (t_a_qmax_s), relativo al INICIO de la micción según
-     *   lo manda el RESUMEN. Si se pasa [voidingStartMs] se reubica en el mismo eje que la
-     *   curva (que arranca en la primera muestra, no en el inicio real de la micción); si no
-     *   se tiene ese dato (p. ej. un estudio viejo del historial sin guardarlo) se dibuja tal
-     *   cual, como antes.
+     * @param qmax / [tQmaxSeconds] se conservan en la firma por compatibilidad con las
+     *   pantallas que llaman a esta función, pero desde la versión 1.2.6 el Qmax no se marca
+     *   sobre la curva.
      * @param voidingStartMs / [voidingEndMs] instantes de INICIO/FIN de micción (mismo reloj
      *   que las muestras): si se pasan, se dibujan como líneas verticales de referencia.
      */
@@ -82,23 +76,8 @@ object ChartUtils {
             setDrawHighlightIndicators(false)
         }
 
+        // El Qmax no se marca sobre la curva: se informa solo como valor numérico.
         val dataSets = mutableListOf<ILineDataSet>(dataSet)
-
-        // Punto único en (tQmax, Qmax): un dataset de una sola entrada, sin línea, solo el
-        // círculo — es la forma más simple en MPAndroidChart de marcar UN punto puntual.
-        if (qmax != null && tQmaxSeconds != null) {
-            val qmaxX = if (voidingStartMs != null) toX(voidingStartMs) + tQmaxSeconds else tQmaxSeconds
-            val qmaxPointDataSet = LineDataSet(listOf(Entry(qmaxX, qmax.coerceAtLeast(0f))), "Qmax").apply {
-                color = android.graphics.Color.TRANSPARENT
-                setDrawCircles(true)
-                circleRadius = 4f
-                setCircleColor(ContextCompat.getColor(chart.context, R.color.color_error))
-                setDrawCircleHole(false)
-                setDrawValues(false)
-                setDrawHighlightIndicators(false)
-            }
-            dataSets += qmaxPointDataSet
-        }
 
         chart.data = LineData(dataSets)
         chart.description.isEnabled = false
