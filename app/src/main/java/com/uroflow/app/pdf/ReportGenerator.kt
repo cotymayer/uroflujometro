@@ -416,10 +416,10 @@ object ReportGenerator {
         val scaled: Boolean get() = abs(ptPerUnit - MM_TO_PT) > 0.001f
     }
 
+    /** Versión 1.2.7: el eje ocupa todo el espacio disponible (sin la escala física de la ICS). */
     private fun computeAxis(span: Float, maxPlotPt: Float): AxisScale {
         val safeSpan = max(span, 0.001f)
-        val idealPt = safeSpan * MM_TO_PT
-        return if (idealPt > maxPlotPt) AxisScale(safeSpan, maxPlotPt / safeSpan) else AxisScale(safeSpan, MM_TO_PT)
+        return AxisScale(safeSpan, maxPlotPt / safeSpan)
     }
 
     /** Qué dibujar en un gráfico: ya resuelto (ejes, serie, marcadores), para no repetir cálculos. */
@@ -472,9 +472,6 @@ object ReportGenerator {
                 val volumeAxisUnits = max(5f, ceil(peakVolume / 10f)) // unidades de 10 ml
                 val volumeScale = computeAxis(volumeAxisUnits, MAX_PLOT_HEIGHT_PT)
 
-                val timeLabel = scaleLabel("s", 1f, MM_TO_PT / timeScale.ptPerUnit)
-                val flowLabel = scaleLabel("ml/s", 1f, MM_TO_PT / flowScale.ptPerUnit)
-                val volumeLabel = scaleLabel("ml", 10f, 10f * MM_TO_PT / volumeScale.ptPerUnit)
 
                 val voidingStartS = voidingStartMs?.let { (it - originMs) / 1000f }
                 val voidingEndS = voidingEndMs?.let { (it - originMs) / 1000f }
@@ -487,7 +484,7 @@ object ReportGenerator {
                     valueScale = flowScale,
                     valueOf = { it.flujoMlS.coerceAtLeast(0f) },
                     valueLabelOf = { "${it.roundToInt()}" },
-                    scaleNote = "Eje X: Tiempo ($timeLabel)   ·   Eje Y: Flujo ($flowLabel)",
+                    scaleNote = "Eje X: Tiempo (s)   ·   Eje Y: Flujo (ml/s)",
                     voidingStartS = voidingStartS,
                     voidingEndS = voidingEndS
                 )
@@ -499,19 +496,11 @@ object ReportGenerator {
                     valueScale = volumeScale,
                     valueOf = { it.pesoGramos.coerceAtLeast(0f) / 10f },
                     valueLabelOf = { "${(it * 10f).roundToInt()}" },
-                    scaleNote = "Eje X: Tiempo ($timeLabel)   ·   Eje Y: Volumen ($volumeLabel)",
+                    scaleNote = "Eje X: Tiempo (s)   ·   Eje Y: Volumen (ml)",
                     voidingStartS = null,
                     voidingEndS = null
                 )
                 return ChartsLayout(flowSpec, volumeSpec)
-            }
-
-            /** "1 mm = 1 s" si coincide con el estándar de la ICS, o "1 mm ≈ X s" si se tuvo que reducir. */
-            private fun scaleLabel(unit: String, nominalPerMm: Float, actualPerMm: Float): String {
-                val reduced = abs(actualPerMm - nominalPerMm) > 0.01f
-                val valueStr = if (reduced) "%.2f".format(Locale.US, actualPerMm) else nominalPerMm.toInt().toString()
-                val symbol = if (reduced) "≈" else "="
-                return "1 mm $symbol $valueStr $unit"
             }
         }
     }

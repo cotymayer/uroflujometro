@@ -2,7 +2,7 @@
 
 Aplicación móvil del uroflujómetro gravimétrico portátil desarrollado como Trabajo Final de Grado de Ingeniería Biomédica. Su diseño se describe en el capítulo 8 de la tesis.
 
-**Versión final:** 1.2.6 (versionCode 9)
+**Versión final:** 1.2.7 (versionCode 10)
 
 > Demostrador tecnológico. Los resultados no constituyen un diagnóstico clínico, y la aplicación no clasifica los estudios.
 
